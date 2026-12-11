@@ -76,6 +76,7 @@ apps:
         tier: nonprod
         agent: agent-1
         runner: agent
+        workflows: { migrate: not-in-the-repo.yml } # ignored: the agent runs the job, so nothing is checked on GitHub
         container: { compose_project: batch, service: api }
         url: https://staging-batch.example.com
         health: { url: https://staging-batch.example.com/health, via: server }

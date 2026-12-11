@@ -78,7 +78,8 @@ func (s *Service) CheckAll(ctx context.Context) []RepoCheck {
 		for _, e := range a.Envs {
 			var spec catalog.Env
 			_ = jsonUnmarshal(e.Spec, &spec)
-			if spec.Workflows.Migrate != "" {
+			// With runner: agent the migrate workflow is not used, so a missing one is not a problem.
+			if spec.Workflows.Migrate != "" && spec.RunnerOrDefault() == catalog.RunnerGitHub {
 				repos[a.Repo][want{spec.Workflows.Migrate, "migrate"}] = true
 			}
 			if spec.Workflows.Deploy != "" {
