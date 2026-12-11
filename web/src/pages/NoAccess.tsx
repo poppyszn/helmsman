@@ -26,13 +26,13 @@ export default function NoAccess({ me }: { me: Me }) {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-black px-4 text-zinc-100" aria-labelledby="no-access-title">
-      <div className="w-full max-w-md space-y-6 rounded-2xl bg-[#0a0a0d] p-8">
+      <div className="w-full max-w-md space-y-6 rounded-2xl bg-surface-1 p-8">
         <div className="flex items-center gap-2.5 text-sm font-bold tracking-tight text-white">
           <Anchor className="size-5" strokeWidth={2} />
           Helmsman
         </div>
 
-        <div className="flex items-center gap-3 rounded-lg bg-[#121215] p-3">
+        <div className="flex items-center gap-3 rounded-lg bg-surface-2 p-3">
           {me.user.avatar_url ? <img src={me.user.avatar_url} alt="" className="size-9 rounded-full" /> : <UserRound className="size-9 rounded-full bg-zinc-800 p-2 text-zinc-400" strokeWidth={1.5} />}
           <div className="min-w-0">
             <div className="truncate text-sm font-medium text-white">{me.user.name || me.user.login}</div>

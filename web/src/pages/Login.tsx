@@ -72,7 +72,7 @@ function Breakglass() {
     }
   };
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-xl bg-[#0a0a0d] p-5 text-left">
+    <form onSubmit={submit} className="space-y-3 rounded-xl bg-surface-1 p-5 text-left">
       <p className="text-xs text-zinc-400 font-mono">Local admin sign-in. Every attempt is audited.</p>
       {err && <p role="alert" className="rounded-lg bg-rose-500/10 p-3 text-xs text-rose-300 font-mono">{err}</p>}
       <label className="block text-xs font-mono text-zinc-400">
@@ -104,7 +104,7 @@ export default function Login() {
           <p className="text-xs text-zinc-400">Internal Developer Portal</p>
         </div>
 
-        <Card className="p-6 space-y-4 bg-[#0a0a0d]">
+        <Card className="p-6 space-y-4 bg-surface-1">
           {msg && (
             <div
               role="alert"

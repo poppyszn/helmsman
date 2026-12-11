@@ -21,7 +21,7 @@ type Binding = {
 type Role = { id: number; name: string; permissions: string[] };
 
 const selectField =
-  "h-9 rounded-md bg-[#121215] px-3 text-xs text-zinc-100 font-mono focus:outline-none cursor-pointer";
+  "h-9 rounded-md bg-surface-2 px-3 text-xs text-zinc-100 font-mono focus:outline-none cursor-pointer";
 
 export default function Bindings() {
   const qc = useQueryClient();

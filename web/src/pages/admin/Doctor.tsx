@@ -106,7 +106,7 @@ export default function Doctor() {
                   <div className="min-w-0">
                     <div className="text-sm font-medium text-white">{c.title}</div>
                     <div className="mt-0.5 text-sm text-zinc-400 break-words">{c.detail}</div>
-                    {c.fix && <div className="mt-1.5 rounded-md bg-[#141418] px-3 py-2 text-sm leading-relaxed text-zinc-300">{c.fix}</div>}
+                    {c.fix && <div className="mt-1.5 rounded-md bg-surface-3 px-3 py-2 text-sm leading-relaxed text-zinc-300">{c.fix}</div>}
                   </div>
                 </li>
               ))}

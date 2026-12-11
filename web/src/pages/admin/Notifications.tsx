@@ -74,7 +74,7 @@ function SmtpCard({ smtp, hasEmailChannels }: { smtp: SmtpStatus; hasEmailChanne
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl px-6 py-4 text-left transition-colors hover:bg-[#101014] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
+        className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl px-6 py-4 text-left transition-colors hover:bg-surface-2 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
       >
         <span className="flex items-center gap-3">
           <Mail className="size-5 text-zinc-400" strokeWidth={1.5} />
@@ -197,7 +197,7 @@ function ChannelForm({ types, draft, onDone }: { types: NotifyEventType[]; draft
 
   return (
     <form
-      className="grid animate-fade-in gap-3.5 rounded-lg bg-[#101014] p-5 sm:grid-cols-2"
+      className="grid animate-fade-in gap-3.5 rounded-lg bg-surface-2 p-5 sm:grid-cols-2"
       aria-label={editing ? "Edit channel" : "New channel"}
       onSubmit={(e) => {
         e.preventDefault();
@@ -370,7 +370,7 @@ function ChannelRow({ c, types, onEdit }: { c: NotifyChannel; types: NotifyEvent
       <div className="break-all font-mono text-xs text-zinc-400">{c.kind === "email" ? (c.to ?? []).join(", ") : c.url}</div>
       <div className="flex flex-wrap gap-1.5">
         {c.events.map((e) => (
-          <span key={e} className="rounded bg-[#141418] px-2 py-0.5 text-xs text-zinc-300">
+          <span key={e} className="rounded bg-surface-3 px-2 py-0.5 text-xs text-zinc-300">
             {label(e)}
           </span>
         ))}
@@ -438,7 +438,7 @@ export default function Notifications() {
       </div>
 
       {secret && (
-        <Card className="space-y-3 bg-[#121218] p-5" role="status" aria-label="Signing secret">
+        <Card className="space-y-3 bg-surface-2 p-5" role="status" aria-label="Signing secret">
           <CopyBlock title="Webhook signing secret" hint="Shown once. Your receiver checks the X-Helmsman-Signature header with it: sha256=HMAC-SHA256(secret, timestamp + '.' + body), timestamp from X-Helmsman-Timestamp." text={secret} />
           <Button size="sm" variant="secondary" onClick={() => setSecret(null)}>
             I have saved it

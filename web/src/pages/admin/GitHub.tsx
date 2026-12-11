@@ -58,7 +58,7 @@ export default function GitHub() {
         </div>
         <ul className="grid gap-2 sm:grid-cols-2">
           {orgs.map((o) => (
-            <li key={o.org} aria-label={`Organization ${o.org}`} className="rounded-xl bg-[#0a0a0d] px-4 py-3">
+            <li key={o.org} aria-label={`Organization ${o.org}`} className="rounded-xl bg-surface-1 px-4 py-3">
               <div className="flex items-center justify-between gap-3">
                 <span className="font-mono text-sm text-zinc-100">{o.org}</span>
                 <span className="flex items-center gap-1.5 text-sm text-zinc-400">
@@ -81,7 +81,7 @@ export default function GitHub() {
         </ul>
       </section>
       {repos.length === 0 ? (
-        <div className="rounded-xl bg-[#0a0a0d] py-16 text-center text-sm text-zinc-500">No repositories have been checked yet.</div>
+        <div className="rounded-xl bg-surface-1 py-16 text-center text-sm text-zinc-500">No repositories have been checked yet.</div>
       ) : (
         <Table>
           <thead>

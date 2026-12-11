@@ -46,17 +46,17 @@ export default function AppDetail() {
   if (isPending) {
     return (
       <div className="space-y-4" aria-busy="true" aria-label="Loading app">
-        <div className="h-4 w-40 animate-pulse rounded bg-[#0a0a0d]" />
-        <div className="h-8 w-64 animate-pulse rounded bg-[#0a0a0d]" />
-        <div className="h-24 animate-pulse rounded-xl bg-[#0a0a0d]" />
-        <div className="h-64 animate-pulse rounded-xl bg-[#0a0a0d]" />
+        <div className="h-4 w-40 animate-pulse rounded bg-surface-1" />
+        <div className="h-8 w-64 animate-pulse rounded bg-surface-1" />
+        <div className="h-24 animate-pulse rounded-xl bg-surface-1" />
+        <div className="h-64 animate-pulse rounded-xl bg-surface-1" />
       </div>
     );
   }
 
   if (error || !data) {
     return (
-      <Card className="bg-[#0a0a0d]">
+      <Card className="bg-surface-1">
         <h2 className="text-sm font-semibold text-amber-400">Not Found</h2>
         <p className="text-xs text-zinc-400 mt-1">
           App not found or access restricted.
@@ -112,7 +112,7 @@ export default function AppDetail() {
             href={l.url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#141418] px-2.5 py-1.5 text-xs font-mono text-sky-400 transition-colors hover:bg-[#1a1a22] hover:text-sky-300"
+            className="inline-flex items-center gap-1.5 rounded-md bg-surface-3 px-2.5 py-1.5 text-xs font-mono text-sky-400 transition-colors hover:bg-surface-3 hover:text-sky-300"
           >
             {l.name}
             <ExternalLink className="size-3" strokeWidth={1.5} />
@@ -251,7 +251,7 @@ function EnvInspector({ app, env, tab: activeTab, onTab: setActiveTab }: { app: 
 
       {/* Standout Telemetry Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="rounded-xl bg-[#0a0a0d] p-4.5 space-y-1.5 transition-colors hover:bg-[#101014]">
+        <div className="rounded-xl bg-surface-1 p-4.5 space-y-1.5 transition-colors hover:bg-surface-2">
           <div className="text-xs font-mono font-medium text-zinc-400 uppercase tracking-wider">Health probe</div>
           <div className="flex flex-wrap items-baseline gap-x-2">
             {lastProbe ? (
@@ -269,7 +269,7 @@ function EnvInspector({ app, env, tab: activeTab, onTab: setActiveTab }: { app: 
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#0a0a0d] p-4.5 space-y-1.5 transition-colors hover:bg-[#101014]">
+        <div className="rounded-xl bg-surface-1 p-4.5 space-y-1.5 transition-colors hover:bg-surface-2">
           <div className="text-xs font-mono font-medium text-zinc-400 uppercase tracking-wider">Container</div>
           <div className="flex flex-wrap items-baseline gap-x-2">
             {c ? (
@@ -287,7 +287,7 @@ function EnvInspector({ app, env, tab: activeTab, onTab: setActiveTab }: { app: 
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#0a0a0d] p-4.5 space-y-1.5 transition-colors hover:bg-[#101014]">
+        <div className="rounded-xl bg-surface-1 p-4.5 space-y-1.5 transition-colors hover:bg-surface-2">
           <div className="text-xs font-mono font-medium text-zinc-400 uppercase tracking-wider">Revision</div>
           <div className="flex items-center gap-2">
             {c?.revision ? (
@@ -309,7 +309,7 @@ function EnvInspector({ app, env, tab: activeTab, onTab: setActiveTab }: { app: 
           </div>
         </div>
 
-        <div className="rounded-xl bg-[#0a0a0d] p-4.5 space-y-1.5 transition-colors hover:bg-[#101014]">
+        <div className="rounded-xl bg-surface-1 p-4.5 space-y-1.5 transition-colors hover:bg-surface-2">
           <div className="text-xs font-mono font-medium text-zinc-400 uppercase tracking-wider">Host agent</div>
           <div className="flex items-baseline gap-2">
             {s.agent.online ? (
@@ -349,7 +349,7 @@ function EnvInspector({ app, env, tab: activeTab, onTab: setActiveTab }: { app: 
           <DeploymentsPanel app={app} env={env.env} tz={tz} />
         ) : activeTab === "logs" ? (
           <div className="space-y-3">
-            <div className="flex w-fit rounded-lg bg-[#121215] p-1 text-xs font-mono" role="group" aria-label="Log mode">
+            <div className="flex w-fit rounded-lg bg-surface-2 p-1 text-xs font-mono" role="group" aria-label="Log mode">
               {(["live", "history"] as const).map((m) => (
                 <button
                   key={m}
@@ -357,7 +357,7 @@ function EnvInspector({ app, env, tab: activeTab, onTab: setActiveTab }: { app: 
                   aria-pressed={logMode === m}
                   onClick={() => setLogMode(m)}
                   className={`rounded-md px-3 py-1 cursor-pointer select-none transition-colors ${
-                    logMode === m ? "bg-[#202028] text-white" : "text-zinc-400 hover:text-zinc-200"
+                    logMode === m ? "bg-surface-3 text-white" : "text-zinc-400 hover:text-zinc-200"
                   }`}
                 >
                   {m === "live" ? "live tail" : "history"}

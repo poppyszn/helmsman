@@ -47,7 +47,7 @@ export function ConfirmDialog({
         e.preventDefault();
         if (!busy) onCancel();
       }}
-      className="m-auto w-full max-w-md animate-pop-in rounded-xl bg-[#0c0c10] p-6 text-zinc-100 shadow-2xl backdrop:animate-fade-in backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+      className="m-auto w-full max-w-md animate-pop-in rounded-xl bg-surface-0 p-6 text-zinc-100 shadow-2xl backdrop:animate-fade-in backdrop:bg-black/80 backdrop:backdrop-blur-sm"
     >
       <div>
         <h2 className="text-base font-semibold text-white tracking-tight">{title}</h2>
@@ -55,7 +55,7 @@ export function ConfirmDialog({
       </div>
 
       {requireText && (
-        <div className="mt-4 rounded-lg bg-[#141418] p-3 text-xs">
+        <div className="mt-4 rounded-lg bg-surface-3 p-3 text-xs">
           <label className="block text-zinc-400 text-xs font-mono">
             Type <code className="text-white font-semibold">{requireText}</code> to confirm:
             <Input

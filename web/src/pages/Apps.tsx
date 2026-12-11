@@ -1,14 +1,17 @@
 import * as React from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronDown, ExternalLink, Pencil, Plus, Search, Tag, Trash2, Wrench, X } from "lucide-react";
-import { api, ApiError, useMe, type App, type CustomApp } from "@/lib/api";
+import { Check, ChevronDown, ChevronRight, ExternalLink, Pencil, Plus, Search, Tag, Trash2, Wrench, X } from "lucide-react";
+import { api, ApiError, useMe, type App, type CustomApp, type Status } from "@/lib/api";
 import { worstStatus } from "@/lib/appstatus";
 import { menuKeyDown, useDismiss, useFocusItem } from "@/lib/useDismiss";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { StatusBadge } from "@/components/StatusBadge";
+import { StatusDot } from "@/components/StatusBadge";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { Collapse } from "@/components/Collapse";
+import { motion } from "motion/react";
+import { spring, stagger } from "@/lib/motion";
 import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
@@ -41,11 +44,11 @@ function TagFilter({ tagList, selected, counts, ownTags, onToggle, onClear }: {
       <div ref={box} className="relative">
         <Button type="button" variant="outline" size="sm" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           <Tag className="size-3.5 text-zinc-500" strokeWidth={1.5} />
-          Tags{selected.length > 0 && <span className="rounded bg-[#1c1c22] px-1.5 text-white">{selected.length}</span>}
+          Tags{selected.length > 0 && <span className="rounded bg-surface-3 px-1.5 text-white">{selected.length}</span>}
           <ChevronDown className="size-3.5 text-zinc-500" strokeWidth={1.5} />
         </Button>
         {open && (
-          <div role="group" aria-label="Filter by tag" onKeyDown={menuKeyDown} className="absolute left-0 z-20 mt-1.5 w-64 origin-top-left animate-pop-in rounded-xl bg-[#0c0c10] p-2 shadow-2xl">
+          <div role="group" aria-label="Filter by tag" onKeyDown={menuKeyDown} className="absolute left-0 z-20 mt-1.5 w-64 origin-top-left animate-pop-in rounded-xl bg-surface-0 p-2 shadow-2xl">
             {tagList.length > 8 && (
               <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a tag..." aria-label="Find a tag" className="mb-2 h-8 bg-black text-xs" />
             )}
@@ -58,7 +61,7 @@ function TagFilter({ tagList, selected, counts, ownTags, onToggle, onClear }: {
                   aria-pressed={selected.includes(t)}
                   title={ownTags.has(t) ? "A tag from the catalog" : "An environment name"}
                   onClick={() => onToggle(t)}
-                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs font-mono text-zinc-300 hover:bg-[#141418] cursor-pointer"
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs font-mono text-zinc-300 hover:bg-surface-3 cursor-pointer"
                 >
                   <span className="flex size-4 items-center justify-center">{selected.includes(t) && <Check className="size-3.5 text-white" strokeWidth={2} />}</span>
                   <span className="flex-1 truncate">{t}</span>
@@ -76,7 +79,7 @@ function TagFilter({ tagList, selected, counts, ownTags, onToggle, onClear }: {
           type="button"
           aria-label={`Remove tag ${t}`}
           onClick={() => onToggle(t)}
-          className="flex items-center gap-1.5 rounded-md bg-[#1c1c22] px-2.5 py-1.5 text-xs font-mono text-white cursor-pointer"
+          className="flex items-center gap-1.5 rounded-md bg-surface-3 px-2.5 py-1.5 text-xs font-mono text-white cursor-pointer"
         >
           {t}
           <X className="size-3 text-zinc-400" strokeWidth={2} />
@@ -101,7 +104,81 @@ const readCollapsed = (): string[] => {
   }
 };
 
-/** Apps grouped by repository: one section per repo, collapsible, with the group's health rolled up in its header. */
+const STATUS_LABEL: Record<Status, string> = { healthy: "healthy", degraded: "degraded", down: "down", unknown: "unknown" };
+const STATUS_ORDER: Status[] = ["healthy", "degraded", "down", "unknown"];
+const STATUS_COLOR: Record<Status, string> = { healthy: "var(--healthy)", degraded: "var(--degraded)", down: "var(--down)", unknown: "var(--text-faint)" };
+
+/** Fleet health first: one count, a proportional bar and what needs attention, all from the real environment states. */
+function FleetHealth({ apps }: { apps: App[] }) {
+  const envs = apps.flatMap((a) => a.environments.map((e) => ({ app: a, env: e })));
+  const counts = Object.fromEntries(STATUS_ORDER.map((st) => [st, envs.filter((x) => x.env.status === st).length])) as Record<Status, number>;
+  const total = envs.length;
+  if (total === 0) return null;
+  const attention = envs.filter((x) => x.env.status === "down" || x.env.status === "degraded");
+  return (
+    <section aria-label="Fleet health" className="grid gap-4 rounded-xl bg-surface-1 p-5 shadow-[inset_0_0_0_1px_var(--line)] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+      <div className="space-y-4">
+        <div className="flex items-baseline gap-3">
+          <AnimatedNumber value={counts.healthy} className="font-mono text-[40px] font-semibold leading-none tracking-tight" />
+          <span className="text-sm text-zinc-400">
+            of {total} {total === 1 ? "environment" : "environments"} healthy across {apps.length} {apps.length === 1 ? "app" : "apps"}
+          </span>
+        </div>
+        <div role="img" aria-label={STATUS_ORDER.map((st) => `${counts[st]} ${STATUS_LABEL[st]}`).join(", ")} className="flex h-2 gap-0.5 overflow-hidden rounded-full">
+          {STATUS_ORDER.filter((st) => counts[st] > 0).map((st) => (
+            <motion.span
+              key={st}
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={spring.layout}
+              style={{ flex: counts[st], background: STATUS_COLOR[st], transformOrigin: "left" }}
+              className="h-full"
+            />
+          ))}
+        </div>
+        <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
+          {STATUS_ORDER.map((st) => (
+            <span key={st} className="inline-flex items-center gap-2">
+              <span aria-hidden className="size-2 rounded-full" style={{ background: STATUS_COLOR[st] }} />
+              <AnimatedNumber value={counts[st]} className="font-mono font-medium" />
+              <span className="text-zinc-400">{STATUS_LABEL[st]}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+      <div className="space-y-2">
+        <div className="text-xs font-medium text-zinc-500">Needs attention</div>
+        {attention.length === 0 ? (
+          <p className="flex items-center gap-2 text-[13px] text-zinc-400">
+            <Check className="size-4 text-healthy" strokeWidth={2} /> Nothing is down or degraded.
+          </p>
+        ) : (
+          <ul className="space-y-1">
+            {attention.slice(0, 4).map(({ app, env }) => (
+              <li key={`${app.id}/${env.env}`}>
+                <Link to={`/apps/${app.id}/${env.env}`} className="group flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-surface-2">
+                  <StatusDot status={env.status} />
+                  <span className="text-[13px] font-medium">{app.name}</span>
+                  <span className="font-mono text-xs text-zinc-500">{env.env}</span>
+                  <span className="ml-auto text-xs text-zinc-500">{STATUS_LABEL[env.status]}</span>
+                  <ChevronRight className="size-4 text-zinc-600 transition-transform group-hover:translate-x-0.5 group-hover:text-zinc-300" strokeWidth={1.75} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/** Non-production environments read left to right in the order a change travels; production is always last. */
+const ENV_RANK = (e: string) => {
+  const i = ["dev", "develop", "development", "test", "qa", "stage", "staging", "preprod"].indexOf(e);
+  return i === -1 ? 50 : i;
+};
+
+/** Apps grouped by repository: one table per repo with its environments as columns, so you read across an app or down an environment. */
 function RepoGroups({ apps, openAll }: { apps: App[]; openAll: boolean }) {
   const [collapsed, setCollapsed] = React.useState<string[]>(readCollapsed);
   const toggle = (repo: string) =>
@@ -121,70 +198,117 @@ function RepoGroups({ apps, openAll }: { apps: App[]; openAll: boolean }) {
 
   return (
     <div className="space-y-4">
-      {repos.map((repo) => {
+      {repos.map((repo, ri) => {
         const list = byRepo.get(repo)!.sort((a, b) => a.name.localeCompare(b.name));
         const envs = list.flatMap((a) => a.environments);
         const status = worstStatus(envs);
         const down = envs.filter((e) => e.status === "down").length;
         const degraded = envs.filter((e) => e.status === "degraded").length;
+        const unknown = envs.filter((e) => e.status === "unknown").length;
         const open = openAll || !collapsed.includes(repo);
         const [owner, name] = repo.includes("/") ? repo.split("/", 2) : ["", repo];
+        const columns = [...new Set(envs.map((e) => e.env))].sort((a, b) => {
+          const pa = envs.some((e) => e.env === a && e.tier === "prod");
+          const pb = envs.some((e) => e.env === b && e.tier === "prod");
+          return Number(pa) - Number(pb) || ENV_RANK(a) - ENV_RANK(b) || a.localeCompare(b);
+        });
+        const isProdCol = (c: string) => envs.some((e) => e.env === c && e.tier === "prod");
+        const summary = down > 0 ? `${down} down` : degraded > 0 ? `${degraded} degraded` : unknown > 0 ? `${unknown} unknown` : `all ${envs.length} healthy`;
         return (
-          <section key={repo} aria-label={`Repository ${repo}`} className="rounded-xl bg-[#0a0a0d] p-2">
+          <motion.section
+            key={repo}
+            aria-label={`Repository ${repo}`}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ ...spring.list, ...stagger(ri) }}
+            className="overflow-hidden rounded-xl bg-surface-1 shadow-[inset_0_0_0_1px_var(--line)]"
+          >
             <h2>
               <button
                 type="button"
                 aria-expanded={open}
                 onClick={() => toggle(repo)}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left hover:bg-[#141418] cursor-pointer"
+                className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-2/60"
               >
-                <ChevronDown className={`size-4 text-zinc-500 transition-transform duration-150 ${open ? "" : "-rotate-90"}`} strokeWidth={1.5} />
-                <span className="font-mono text-sm">
+                <ChevronDown className={`size-4 text-zinc-500 transition-transform duration-200 ${open ? "" : "-rotate-90"}`} strokeWidth={1.75} />
+                <span className="font-mono text-[13px]">
                   {owner && <span className="text-zinc-500">{owner}/</span>}
-                  <span className="font-semibold text-white">{name}</span>
+                  <span className="font-semibold text-fg">{name}</span>
                 </span>
-                <span className="text-xs font-mono text-zinc-500">
+                <span className="text-xs text-zinc-500">
                   {list.length} {list.length === 1 ? "app" : "apps"}
                 </span>
-                <span className="ml-auto flex items-center gap-3 text-xs font-mono">
-                  {down > 0 && <span className="text-rose-300">{down} down</span>}
-                  {degraded > 0 && <span className="text-amber-300">{degraded} degraded</span>}
-                  <StatusBadge status={status} size="sm" showLabel={false} />
+                <span className="ml-auto inline-flex items-center gap-2 text-[13px] text-zinc-400">
+                  <StatusDot status={status} />
+                  {summary}
                 </span>
               </button>
             </h2>
-            {open && (
-              <ul className="mt-1 animate-fade-in space-y-0.5">
-                {list.map((app) => (
-                  <li key={app.id}>
-                    <Link to={`/apps/${app.id}`} className="group flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg px-3 py-2.5 hover:bg-[#141418] focus:outline-none focus-visible:bg-[#141418]">
-                      <span className="min-w-0 sm:w-64">
-                        <span className="block truncate text-sm font-semibold text-white">{app.name}</span>
-                        {app.tags.length > 0 && (
-                          <span className="mt-1 flex flex-wrap gap-1.5">
-                            {app.tags.map((t) => (
-                              <span key={t} className="rounded bg-[#141418] px-1.5 py-0.5 text-xs font-mono text-zinc-400 group-hover:bg-[#1c1c22]">
-                                {t}
-                              </span>
-                            ))}
-                          </span>
-                        )}
-                      </span>
-                      <ul aria-label="Environments" className="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-                        {app.environments.map((e) => (
-                          <li key={e.env} className="flex items-center gap-2 text-sm" title={`${e.env} (${e.tier}): ${e.status}`}>
-                            <StatusBadge status={e.status} size="sm" showLabel={false} />
-                            <span className="font-mono text-zinc-200">{e.env}</span>
-                            {e.tier === "prod" && <Badge tone="prod">prod</Badge>}
-                          </li>
-                        ))}
-                      </ul>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
+            <Collapse open={open}>
+              <table className="w-full border-separate border-spacing-0 text-left">
+                <thead>
+                  <tr className="bg-surface-2 text-xs font-medium text-zinc-500">
+                    <th scope="col" className="h-9 px-4 font-medium">App</th>
+                    {columns.map((c) => (
+                      <th key={c} scope="col" className="h-9 px-4 font-medium">
+                        <span className={`inline-flex items-center gap-1.5 ${isProdCol(c) ? "text-prod" : ""}`}>
+                          {isProdCol(c) && <span aria-hidden className="size-1.5 rotate-45 bg-prod" />}
+                          {c}
+                        </span>
+                      </th>
+                    ))}
+                    <th scope="col" className="h-9 w-10" />
+                  </tr>
+                </thead>
+                <tbody>
+                  {list.map((app) => (
+                    <tr key={app.id} className="group/row transition-colors hover:bg-surface-2/70">
+                      <th scope="row" className="border-t border-line px-4 py-3 text-left font-normal">
+                        <Link to={`/apps/${app.id}`} className="block rounded focus-visible:outline-2">
+                          <motion.span layoutId={`app-name-${app.id}`} transition={spring.layout} className="block truncate text-sm font-semibold">
+                            {app.name}
+                          </motion.span>
+                          {app.tags.length > 0 && (
+                            <span className="mt-1 flex flex-wrap gap-1.5">
+                              {app.tags.map((t) => (
+                                <span key={t} className="rounded-[5px] bg-surface-3 px-1.5 py-0.5 font-mono text-xs text-zinc-400">
+                                  {t}
+                                </span>
+                              ))}
+                            </span>
+                          )}
+                        </Link>
+                      </th>
+                      {columns.map((c) => {
+                        const e = app.environments.find((x) => x.env === c);
+                        return (
+                          <td key={c} className="border-t border-line px-4 py-3 text-[13px]">
+                            {e ? (
+                              <Link to={`/apps/${app.id}/${e.env}`} title={`${e.env} (${e.tier}): ${e.status}`} className="inline-flex items-center gap-2 rounded">
+                                <motion.span layoutId={`dot-${app.id}-${e.env}`} transition={spring.layout} className="inline-flex">
+                                  <StatusDot status={e.status} />
+                                </motion.span>
+                                <span className={e.status === "healthy" ? "text-fg" : e.status === "unknown" ? "text-zinc-400" : e.status === "down" ? "text-down" : "text-degraded"}>
+                                  {STATUS_LABEL[e.status]}
+                                </span>
+                              </Link>
+                            ) : (
+                              <span className="text-zinc-600">not deployed</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                      <td className="border-t border-line px-2 text-right">
+                        <Link to={`/apps/${app.id}`} aria-label={`Open ${app.name}`} className="inline-grid size-8 place-items-center rounded-md text-zinc-600 transition-colors group-hover/row:text-zinc-300">
+                          <ChevronRight className="size-4 transition-transform group-hover/row:translate-x-0.5" strokeWidth={1.75} />
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </Collapse>
+          </motion.section>
         );
       })}
     </div>
@@ -234,10 +358,10 @@ export default function Apps() {
   if (isPending) {
     return (
       <div className="space-y-6" aria-busy="true" aria-label="Loading apps">
-        <div className="h-8 w-48 animate-pulse rounded bg-[#0a0a0d]" />
+        <div className="h-8 w-48 animate-pulse rounded bg-surface-1" />
         <div className="space-y-4">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-28 animate-pulse rounded-xl bg-[#0a0a0d]" />
+            <div key={i} className="h-28 animate-pulse rounded-xl bg-surface-1" />
           ))}
         </div>
       </div>
@@ -246,7 +370,7 @@ export default function Apps() {
 
   if (error) {
     return (
-      <Card className="bg-[#0a0a0d]">
+      <Card className="bg-surface-1">
         <h3 className="text-sm font-semibold text-amber-400">Access Restricted</h3>
         <p className="text-xs text-zinc-400 mt-1">You do not have permission to view any applications in the catalog.</p>
       </Card>
@@ -286,7 +410,7 @@ export default function Apps() {
                 aria-label="Organization"
                 value={org}
                 onChange={(e) => chooseOrg(e.target.value)}
-                className="h-9 rounded-md bg-[#121215] px-3 text-xs text-zinc-100 font-mono focus:outline-none cursor-pointer"
+                className="h-9 rounded-md bg-surface-2 px-3 text-xs text-zinc-100 font-mono focus:outline-none cursor-pointer"
               >
                 <option value="" className="bg-black text-white">All organizations</option>
                 {orgs.map((o) => (
@@ -299,16 +423,16 @@ export default function Apps() {
           )}
           <div className="relative w-60">
             <Search className="absolute left-3 top-2.5 size-3.5 text-zinc-500" strokeWidth={1.5} />
-            <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search apps or repos..." className="pl-8 h-9 text-xs bg-[#121215]" />
+            <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search apps or repos..." className="pl-8 h-9 text-xs bg-surface-2" />
           </div>
 
-          <div className="flex rounded-lg bg-[#121215] p-1 text-xs font-mono">
+          <div className="flex rounded-lg bg-surface-2 p-1 text-xs font-mono">
             {(["all", "prod", "nonprod"] as const).map((tier) => (
               <button
                 key={tier}
                 onClick={() => update((p) => (tier === "all" ? p.delete("tier") : p.set("tier", tier)))}
                 className={`rounded-md px-3 py-1 text-xs capitalize transition-colors cursor-pointer select-none font-medium ${
-                  tierFilter === tier ? "bg-[#202028] text-white shadow-sm" : "text-zinc-400 hover:text-zinc-200"
+                  tierFilter === tier ? "bg-surface-3 text-white shadow-sm" : "text-zinc-400 hover:text-zinc-200"
                 }`}
               >
                 {tier}
@@ -317,6 +441,8 @@ export default function Apps() {
           </div>
         </div>
       </div>
+
+      <FleetHealth apps={inOrg} />
 
       {tagList.length > 0 && (
         <TagFilter tagList={tagList} selected={tags} counts={counts} ownTags={ownTags} onToggle={toggleTag} onClear={() => update((p) => p.delete("tag"))} />
@@ -384,7 +510,7 @@ function Tools({ tools, total, admin }: { tools: CustomApp[]; total: number; adm
       {form && (
         <form
           aria-label={form.id === undefined ? "New tool" : "Edit tool"}
-          className="grid gap-3.5 rounded-xl bg-[#0a0a0d] p-5 sm:grid-cols-2"
+          className="grid gap-3.5 rounded-xl bg-surface-1 p-5 sm:grid-cols-2"
           onSubmit={(e) => {
             e.preventDefault();
             setErr(null);
@@ -424,11 +550,11 @@ function Tools({ tools, total, admin }: { tools: CustomApp[]; total: number; adm
       )}
 
       {tools.length === 0 ? (
-        <p className="rounded-xl bg-[#0a0a0d] p-5 text-sm text-zinc-500">{total === 0 ? "No tools yet. Add the links your team keeps reaching for, so they live in one place." : "No tools match these tags."}</p>
+        <p className="rounded-xl bg-surface-1 p-5 text-sm text-zinc-500">{total === 0 ? "No tools yet. Add the links your team keeps reaching for, so they live in one place." : "No tools match these tags."}</p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {tools.map((t) => (
-            <div key={t.id} className="group relative rounded-xl bg-[#0a0a0d] px-4 py-3 transition-colors hover:bg-[#111116]" aria-label={`Tool ${t.name}`}>
+            <div key={t.id} className="group relative rounded-xl bg-surface-1 px-4 py-3 transition-colors hover:bg-surface-2" aria-label={`Tool ${t.name}`}>
               <a href={t.url} target="_blank" rel="noopener noreferrer" className="block focus:outline-none">
                 <div className="flex items-center justify-between gap-2">
                   <span className="truncate font-semibold text-sky-400 group-hover:text-sky-300">{t.name}</span>
@@ -438,7 +564,7 @@ function Tools({ tools, total, admin }: { tools: CustomApp[]; total: number; adm
                 <div className="mt-1 flex items-center gap-2">
                   <span className="truncate font-mono text-xs text-zinc-600">{new URL(t.url).host}</span>
                   {t.tags.map((x) => (
-                    <span key={x} className="rounded bg-[#141418] px-1.5 py-0.5 text-xs font-mono text-zinc-400">
+                    <span key={x} className="rounded bg-surface-3 px-1.5 py-0.5 text-xs font-mono text-zinc-400">
                       {x}
                     </span>
                   ))}

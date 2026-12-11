@@ -44,7 +44,7 @@ function JobCard({ base, job }: { base: string; job: RunJob }) {
     retry: false,
   });
   return (
-    <div className="rounded-lg bg-[#060608] p-3">
+    <div className="rounded-lg bg-surface-0 p-3">
       <div className="flex flex-wrap items-center gap-2 text-sm font-mono font-semibold text-zinc-100">
         <StepIcon status={job.status} conclusion={job.conclusion} />
         <span>{job.name}</span>

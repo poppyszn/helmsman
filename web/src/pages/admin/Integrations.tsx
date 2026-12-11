@@ -12,7 +12,7 @@ type Resp = { loki: LokiStatus };
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
     <li className="flex gap-3.5">
-      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-[#202028] text-xs font-mono text-zinc-200">{n}</span>
+      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-3 text-xs font-mono text-zinc-200">{n}</span>
       <div className="min-w-0 space-y-1.5">
         <div className="text-sm font-semibold text-white">{title}</div>
         <div className="text-sm text-zinc-400 leading-relaxed">{children}</div>
@@ -22,7 +22,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
 }
 
 const Code = ({ children }: { children: React.ReactNode }) => (
-  <pre className="mt-1.5 overflow-x-auto rounded-lg bg-[#060608] p-3 text-xs font-mono text-zinc-300 whitespace-pre-wrap break-all">{children}</pre>
+  <pre className="mt-1.5 overflow-x-auto rounded-lg bg-surface-0 p-3 text-xs font-mono text-zinc-300 whitespace-pre-wrap break-all">{children}</pre>
 );
 
 function TestResult({ t }: { t: LokiTest }) {
@@ -37,7 +37,7 @@ function TestResult({ t }: { t: LokiTest }) {
     </li>
   );
   return (
-    <ul className="space-y-2 rounded-lg bg-[#060608] p-3.5" aria-label="Connection test">
+    <ul className="space-y-2 rounded-lg bg-surface-0 p-3.5" aria-label="Connection test">
       {row(t.reachable, false, t.reachable ? "Loki answered." : t.error || "Loki could not be reached.")}
       {t.reachable &&
         row(
@@ -133,7 +133,7 @@ export default function Integrations() {
         <p className="mt-1 text-sm text-zinc-400">Optional services that add to Helmsman. Nothing here is needed to run it.</p>
       </div>
 
-      <Card className="space-y-5 bg-[#0a0a0d] p-6">
+      <Card className="space-y-5 bg-surface-1 p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-start gap-3">
             <PlugZap className="mt-0.5 size-5 text-zinc-400" strokeWidth={1.5} />
@@ -148,7 +148,7 @@ export default function Integrations() {
         </div>
 
         {st?.source === "environment" && (
-          <p className="rounded-lg bg-[#141418] p-3 text-xs font-mono text-zinc-400">
+          <p className="rounded-lg bg-surface-3 p-3 text-xs font-mono text-zinc-400">
             This connection comes from the server's environment (IDP_LOKI_URL). Saving here replaces it, and removing the saved settings brings it back.
           </p>
         )}
@@ -221,7 +221,7 @@ export default function Integrations() {
         )}
       </Card>
 
-      <Card className="bg-[#0a0a0d] p-6">
+      <Card className="bg-surface-1 p-6">
         <details open={!connected}>
           <summary className="cursor-pointer text-base font-semibold text-white select-none">How to set up log history</summary>
           <ol className="mt-5 space-y-5">

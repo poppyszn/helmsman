@@ -64,7 +64,7 @@ export function RunsPanel({ app, env, tier, tz }: { app: string; env: string; ti
       )}
 
       {d.runs.length === 0 ? (
-        <div className="rounded-xl bg-[#0a0a0d] py-12 text-center text-xs text-zinc-500 font-mono">no runs yet</div>
+        <div className="rounded-xl bg-surface-1 py-12 text-center text-xs text-zinc-500 font-mono">no runs yet</div>
       ) : (
         <div className="space-y-2">
           {d.runs.map((r) => (
@@ -112,7 +112,7 @@ function RunRow({ run, base, tz, onChanged }: { run: Run; base: string; tz: stri
   });
 
   return (
-    <div className="rounded-xl bg-[#0a0a0d]" data-run-id={run.id}>
+    <div className="rounded-xl bg-surface-1" data-run-id={run.id}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
         <button onClick={() => setOpen(!open)} className="flex items-center gap-3 text-left cursor-pointer min-w-0" aria-expanded={open}>
           {open ? <ChevronDown className="size-4 text-zinc-500" strokeWidth={1.5} /> : <ChevronRight className="size-4 text-zinc-500" strokeWidth={1.5} />}
@@ -123,7 +123,7 @@ function RunRow({ run, base, tz, onChanged }: { run: Run; base: string; tz: stri
           {run.requested_by}
           {run.approved_by ? ` approved by ${run.approved_by}` : ""} · {formatTime(run.created_at, tz)}
         </span>
-        {run.ref && <span className="rounded bg-[#141418] px-2 py-0.5 text-xs font-mono text-zinc-300">{run.ref}</span>}
+        {run.ref && <span className="rounded bg-surface-3 px-2 py-0.5 text-xs font-mono text-zinc-300">{run.ref}</span>}
         <div className="ml-auto flex items-center gap-2">
           {run.can_approve && (
             <Button size="sm" onClick={() => op.mutate("approve")} disabled={op.isPending}>
@@ -169,7 +169,7 @@ function RunRow({ run, base, tz, onChanged }: { run: Run; base: string; tz: stri
             </a>
           )}
           {(run.jobs ?? []).map((j) => (
-            <div key={j.id} className="rounded-lg bg-[#060608] p-3">
+            <div key={j.id} className="rounded-lg bg-surface-0 p-3">
               <div className="flex items-center gap-2 text-xs font-mono font-semibold text-zinc-200">
                 <StepIcon status={j.status} conclusion={j.conclusion} />
                 {j.name}
@@ -196,7 +196,7 @@ function RunRow({ run, base, tz, onChanged }: { run: Run; base: string; tz: stri
                 <div className="text-xs font-mono text-zinc-500">no log was captured</div>
               ) : (
                 logs.data!.logs.map((l) => (
-                  <pre key={l.job_id} className="max-h-80 overflow-auto rounded-lg bg-[#060608] p-3 text-xs font-mono leading-relaxed text-zinc-300 whitespace-pre-wrap break-all">
+                  <pre key={l.job_id} className="max-h-80 overflow-auto rounded-lg bg-surface-0 p-3 text-xs font-mono leading-relaxed text-zinc-300 whitespace-pre-wrap break-all">
                     {l.truncated ? "(earlier output was cut)\n" : ""}
                     {l.content}
                   </pre>

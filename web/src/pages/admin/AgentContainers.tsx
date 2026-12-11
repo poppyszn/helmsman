@@ -39,7 +39,7 @@ export function AgentContainers({ agentId }: { agentId: string }) {
     c.catalog.length > 0 ? <Badge tone="ok">in the catalog: {c.catalog.join(", ")}</Badge> : c.exposed ? <Badge tone="warn">exposed, not in the catalog</Badge> : <Badge tone="default">found, not exposed</Badge>;
 
   return (
-    <Card className="space-y-4 bg-[#0a0a0d] p-5" aria-label={`Containers on ${agentId}`}>
+    <Card className="space-y-4 bg-surface-1 p-5" aria-label={`Containers on ${agentId}`}>
       <div>
         <h2 className="text-base font-semibold text-white">Containers on {agentId}</h2>
         <p className="mt-1 text-sm text-zinc-400">
@@ -49,11 +49,11 @@ export function AgentContainers({ agentId }: { agentId: string }) {
       </div>
 
       {all.length === 0 ? (
-        <p className="rounded-lg bg-[#141418] p-3 text-sm text-zinc-400">
+        <p className="rounded-lg bg-surface-3 p-3 text-sm text-zinc-400">
           Nothing reported yet. Check that the agent is online. To see services it does not expose yet, set <code className="font-mono text-zinc-300">discovery: true</code> in its agent.yaml and recreate it.
         </p>
       ) : (
-        <ul className="divide-y divide-zinc-900/60 rounded-lg bg-[#060608]">
+        <ul className="divide-y divide-zinc-900/60 rounded-lg bg-surface-0">
           {all.map((c) => (
             <li key={key(c)} className="flex flex-wrap items-center gap-3 px-3 py-2.5">
               <input
@@ -74,7 +74,7 @@ export function AgentContainers({ agentId }: { agentId: string }) {
       )}
 
       {chosen.length > 0 && (
-        <div className="space-y-4 rounded-lg bg-[#101014] p-4">
+        <div className="space-y-4 rounded-lg bg-surface-2 p-4">
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="block text-xs font-mono text-zinc-400">
               Repository

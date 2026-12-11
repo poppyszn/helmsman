@@ -41,7 +41,7 @@ function Grant({ req, roles, apps, onDone }: { req: AccessRequest; roles: Role[]
   return (
     <form
       aria-label={`Grant access to ${req.login}`}
-      className="mt-3 grid gap-3.5 rounded-lg bg-[#101014] p-4 sm:grid-cols-3"
+      className="mt-3 grid gap-3.5 rounded-lg bg-surface-2 p-4 sm:grid-cols-3"
       onSubmit={(e) => {
         e.preventDefault();
         setErr(null);
@@ -95,7 +95,7 @@ function Grant({ req, roles, apps, onDone }: { req: AccessRequest; roles: Role[]
           <p className="text-sm text-zinc-300">{roleHelp[role.name] ?? "A custom role."}</p>
           <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Permissions of this role">
             {role.permissions.map((p) => (
-              <span key={p} className="rounded bg-[#141418] px-2 py-0.5 font-mono text-xs text-zinc-300">
+              <span key={p} className="rounded bg-surface-3 px-2 py-0.5 font-mono text-xs text-zinc-300">
                 {p}
               </span>
             ))}
@@ -167,7 +167,7 @@ export function AccessRequests() {
               {r.orgs.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {r.orgs.map((o) => (
-                    <span key={o.org} className="rounded bg-[#141418] px-2 py-0.5 text-xs text-zinc-300" title={o.teams.length ? `Teams: ${o.teams.join(", ")}` : "No teams"}>
+                    <span key={o.org} className="rounded bg-surface-3 px-2 py-0.5 text-xs text-zinc-300" title={o.teams.length ? `Teams: ${o.teams.join(", ")}` : "No teams"}>
                       {o.org}
                       {o.teams.length > 0 && <span className="text-zinc-500"> · {o.teams.map((t) => t.split("/").pop()).join(", ")}</span>}
                     </span>

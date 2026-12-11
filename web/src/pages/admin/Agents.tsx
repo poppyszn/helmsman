@@ -124,7 +124,7 @@ export default function Agents() {
 
       {/* Generated Token Alert */}
       {token && (
-        <Card className="bg-[#121218] p-5">
+        <Card className="bg-surface-2 p-5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-semibold text-white">Join token for {token.id}</span>
             <span className="font-mono text-zinc-400 text-xs">
