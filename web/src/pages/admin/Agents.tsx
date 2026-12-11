@@ -75,7 +75,7 @@ export default function Agents() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white tracking-tight">
+        <h1 className="text-2xl font-semibold tracking-tight">
           Host Agents
         </h1>
       </div>
@@ -126,12 +126,12 @@ export default function Agents() {
       {token && (
         <Card className="bg-surface-2 p-5">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-white">Join token for {token.id}</span>
+            <span className="font-semibold text-fg">Join token for {token.id}</span>
             <span className="font-mono text-zinc-400 text-xs">
               expires {formatTime(token.expires_at, tz)}
             </span>
           </div>
-          <div className="mt-2.5 flex items-center gap-2 rounded-lg bg-black p-2.5 font-mono text-xs text-zinc-200">
+          <div className="mt-2.5 flex items-center gap-2 rounded-lg bg-canvas p-2.5 font-mono text-xs text-zinc-200">
             <span className="flex-1 break-all select-all font-mono-code">{token.join_token}</span>
             <Button
               size="sm"
@@ -177,7 +177,7 @@ export default function Agents() {
           {agents.data?.map((a) => (
             <Tr key={a.id}>
               <Td>
-                <div className="font-mono text-sm font-semibold text-white">
+                <div className="font-mono text-sm font-semibold text-fg">
                   {a.id}
                 </div>
                 <div className="text-xs text-zinc-400">{a.name}</div>
@@ -188,7 +188,7 @@ export default function Agents() {
                   >
                     <span>{a.alert}</span>
                     <button
-                      className="underline text-xs text-rose-300 hover:text-white"
+                      className="underline text-xs text-rose-300 hover:text-fg"
                       onClick={() => ack.mutate(a.id)}
                     >
                       Dismiss

@@ -83,7 +83,7 @@ export default function Doctor() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Setup check</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Setup check</h1>
           <p className="mt-1 text-sm text-zinc-400">
             {problems === 0 ? "Everything checks out." : `${n("fail")} to fix, ${n("warn")} to look at.`} Checked {formatTime(q.data.generated_at, tz)}. Nothing here changes anything.
           </p>
@@ -96,7 +96,7 @@ export default function Doctor() {
 
       {groups.map((g) => (
         <Card key={g} className="space-y-1 p-0" aria-label={g}>
-          <h2 className="px-5 pt-4 pb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">{g}</h2>
+          <h2 className="px-5 pt-4 pb-2 text-xs font-semibold text-zinc-400">{g}</h2>
           <ul>
             {checks
               .filter((c) => c.group === g)
@@ -104,7 +104,7 @@ export default function Doctor() {
                 <li key={c.id} className="flex gap-3 border-t border-zinc-900/60 px-5 py-3 first:border-t-0" data-status={c.status}>
                   <StatusIcon s={c.status} />
                   <div className="min-w-0">
-                    <div className="text-sm font-medium text-white">{c.title}</div>
+                    <div className="text-sm font-medium text-fg">{c.title}</div>
                     <div className="mt-0.5 text-sm text-zinc-400 break-words">{c.detail}</div>
                     {c.fix && <div className="mt-1.5 rounded-md bg-surface-3 px-3 py-2 text-sm leading-relaxed text-zinc-300">{c.fix}</div>}
                   </div>

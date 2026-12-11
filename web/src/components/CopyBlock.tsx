@@ -9,7 +9,7 @@ export function CopyBlock({ title, hint, text }: { title: string; hint?: string;
     <div>
       <div className="mb-1.5 flex items-center justify-between gap-3">
         <div>
-          <div className="text-sm font-semibold text-white">{title}</div>
+          <div className="text-sm font-semibold text-fg">{title}</div>
           {hint && <div className="text-xs text-zinc-400">{hint}</div>}
         </div>
         <Button

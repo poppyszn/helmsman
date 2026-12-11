@@ -199,7 +199,7 @@ export function LogViewer({
               onChange={(e) => setTail(Number(e.target.value))}
             >
               {[0, 50, 200, 500, 1000, 2000].map((n) => (
-                <option key={n} value={n} className="bg-black text-white">
+                <option key={n} value={n} className="bg-canvas text-fg">
                   {n === 0 ? "live" : `${n}`}
                 </option>
               ))}
@@ -258,10 +258,10 @@ export function LogViewer({
               value={minLevel}
               onChange={(e) => setMinLevel(e.target.value as "all" | Level)}
             >
-              <option value="all" className="bg-black text-white">all</option>
-              <option value="info" className="bg-black text-white">info and above</option>
-              <option value="warn" className="bg-black text-white">warnings and errors</option>
-              <option value="error" className="bg-black text-white">errors only</option>
+              <option value="all" className="bg-canvas text-fg">all</option>
+              <option value="info" className="bg-canvas text-fg">info and above</option>
+              <option value="warn" className="bg-canvas text-fg">warnings and errors</option>
+              <option value="error" className="bg-canvas text-fg">errors only</option>
             </select>
           </div>
         </div>
@@ -280,7 +280,7 @@ export function LogViewer({
           <button
             onClick={download}
             disabled={shown.length === 0}
-            className="text-zinc-400 hover:text-white p-1.5 rounded-md hover:bg-zinc-900 disabled:opacity-30 transition-colors"
+            className="text-zinc-400 hover:text-fg p-1.5 rounded-md hover:bg-zinc-900 disabled:opacity-30 transition-colors"
             title="Download visible logs"
           >
             <Download className="size-4" strokeWidth={1.5} />
@@ -292,7 +292,7 @@ export function LogViewer({
               held.current = [];
             }}
             disabled={lines.length === 0}
-            className="text-zinc-400 hover:text-white p-1.5 rounded-md hover:bg-zinc-900 disabled:opacity-30 transition-colors"
+            className="text-zinc-400 hover:text-fg p-1.5 rounded-md hover:bg-zinc-900 disabled:opacity-30 transition-colors"
             title="Clear viewport"
           >
             <Trash2 className="size-4" strokeWidth={1.5} />

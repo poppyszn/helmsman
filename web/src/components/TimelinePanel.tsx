@@ -51,7 +51,7 @@ export function TimelinePanel({ app, env, tz }: { app: string; env: string; tz: 
             type="button"
             aria-pressed={kind === k.id}
             onClick={() => setKind(k.id)}
-            className={cn("rounded-md px-2.5 py-1.5 text-xs font-mono transition-colors", kind === k.id ? "bg-surface-3 text-white" : "bg-surface-3 text-zinc-400 hover:text-zinc-200")}
+            className={cn("rounded-md px-2.5 py-1.5 text-xs font-mono transition-colors", kind === k.id ? "bg-surface-3 text-fg" : "bg-surface-3 text-zinc-400 hover:text-zinc-200")}
           >
             {k.label}
           </button>
@@ -64,7 +64,7 @@ export function TimelinePanel({ app, env, tz }: { app: string; env: string; tz: 
         <div className="space-y-5">
           {days.map((d) => (
             <section key={d.day} aria-label={d.day}>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-500">{d.day}</h3>
+              <h3 className="mb-2 text-xs font-semibold text-zinc-500">{d.day}</h3>
               <ol className="rounded-xl bg-surface-1">
                 {d.items.map((e, i) => {
                   const Icon = icons[e.kind];

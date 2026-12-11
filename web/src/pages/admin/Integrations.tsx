@@ -14,7 +14,7 @@ function Step({ n, title, children }: { n: number; title: string; children: Reac
     <li className="flex gap-3.5">
       <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-surface-3 text-xs font-mono text-zinc-200">{n}</span>
       <div className="min-w-0 space-y-1.5">
-        <div className="text-sm font-semibold text-white">{title}</div>
+        <div className="text-sm font-semibold text-fg">{title}</div>
         <div className="text-sm text-zinc-400 leading-relaxed">{children}</div>
       </div>
     </li>
@@ -129,7 +129,7 @@ export default function Integrations() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-white">Integrations</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Integrations</h1>
         <p className="mt-1 text-sm text-zinc-400">Optional services that add to Helmsman. Nothing here is needed to run it.</p>
       </div>
 
@@ -138,7 +138,7 @@ export default function Integrations() {
           <div className="flex items-start gap-3">
             <PlugZap className="mt-0.5 size-5 text-zinc-400" strokeWidth={1.5} />
             <div>
-              <h2 className="text-base font-semibold text-white">Log history (Loki)</h2>
+              <h2 className="text-base font-semibold text-fg">Log history (Loki)</h2>
               <p className="mt-1 max-w-2xl text-sm text-zinc-400">
                 Keeps 14 days of container and browser logs, so you can look back after something broke. The live tail does not need it and keeps working either way.
               </p>
@@ -167,23 +167,23 @@ export default function Integrations() {
         >
           <label className="block text-xs font-mono text-zinc-400 sm:col-span-2">
             Loki address
-            <Input className="mt-1.5 bg-black font-mono text-xs" placeholder="http://loki:3100" value={urlV} onChange={(e) => setUrl(e.target.value)} autoComplete="off" />
+            <Input className="mt-1.5 bg-canvas font-mono text-xs" placeholder="http://loki:3100" value={urlV} onChange={(e) => setUrl(e.target.value)} autoComplete="off" />
           </label>
           <label className="block text-xs font-mono text-zinc-400">
             Username <span className="text-zinc-600">(only if Loki asks for a login)</span>
-            <Input className="mt-1.5 bg-black font-mono text-xs" value={userV} onChange={(e) => setUser(e.target.value)} autoComplete="off" />
+            <Input className="mt-1.5 bg-canvas font-mono text-xs" value={userV} onChange={(e) => setUser(e.target.value)} autoComplete="off" />
           </label>
           <label className="block text-xs font-mono text-zinc-400">
             Password
             {st?.has_password && !changePassword ? (
-              <div className="mt-1.5 flex h-9 items-center justify-between rounded-md bg-black px-3 text-xs text-zinc-500">
+              <div className="mt-1.5 flex h-9 items-center justify-between rounded-md bg-canvas px-3 text-xs text-zinc-500">
                 saved
                 <button type="button" onClick={() => setChangePassword(true)} className="text-sky-400 hover:text-sky-300 cursor-pointer">
                   change
                 </button>
               </div>
             ) : (
-              <Input type="password" className="mt-1.5 bg-black font-mono text-xs" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
+              <Input type="password" className="mt-1.5 bg-canvas font-mono text-xs" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
             )}
           </label>
 
@@ -223,7 +223,7 @@ export default function Integrations() {
 
       <Card className="bg-surface-1 p-6">
         <details open={!connected}>
-          <summary className="cursor-pointer text-base font-semibold text-white select-none">How to set up log history</summary>
+          <summary className="cursor-pointer text-base font-semibold text-fg select-none">How to set up log history</summary>
           <ol className="mt-5 space-y-5">
             <Step n={1} title="Run Loki and Alloy">
               Loki stores the logs. Alloy reads your containers' output and sends it to Loki. On the Helmsman server, in <code className="font-mono text-zinc-300">deploy/server/.env</code>, add

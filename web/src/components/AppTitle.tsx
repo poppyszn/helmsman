@@ -19,7 +19,7 @@ export function AppTitle({ current, apps, env, tab }: { current: App; apps: App[
   useFocusItem(open, box);
 
   const siblings = apps.filter((a) => a.repo === current.repo).sort((a, b) => a.name.localeCompare(b.name));
-  const title = "text-2xl font-bold text-white tracking-tight";
+  const title = "text-2xl font-semibold tracking-tight";
   if (siblings.length < 2) return <h1 className={title}>{current.name}</h1>;
 
   const target = (a: App) => {
@@ -60,9 +60,9 @@ export function AppTitle({ current, apps, env, tab }: { current: App; apps: App[
                     className={`flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm focus:outline-none focus-visible:bg-surface-3 ${isCurrent ? "bg-surface-3" : "hover:bg-surface-3"}`}
                   >
                     <StatusBadge status={worstStatus(a.environments)} size="sm" showLabel={false} />
-                    <span className={`flex-1 truncate ${isCurrent ? "font-semibold text-white" : "text-zinc-300"}`}>{a.name}</span>
+                    <span className={`flex-1 truncate ${isCurrent ? "font-semibold text-fg" : "text-zinc-300"}`}>{a.name}</span>
                     {isCurrent ? (
-                      <Check className="size-3.5 text-white" strokeWidth={2} />
+                      <Check className="size-3.5 text-fg" strokeWidth={2} />
                     ) : (
                       <span className="font-mono text-xs text-zinc-500">{a.environments.map((e) => e.env).join(", ")}</span>
                     )}

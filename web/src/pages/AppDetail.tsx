@@ -398,7 +398,7 @@ function EnvInspector({ app, env, tab: activeTab, onTab: setActiveTab }: { app: 
         title={`Restart ${app}/${env.env}?`}
         body={
           env.tier === "prod" ? (
-            <span className="text-rose-400">
+            <span className="text-prod">
               This is a production environment. Active connections may be disrupted.
             </span>
           ) : (
@@ -406,6 +406,7 @@ function EnvInspector({ app, env, tab: activeTab, onTab: setActiveTab }: { app: 
           )
         }
         confirmLabel="Restart container"
+        tone={env.tier === "prod" ? "prod" : "default"}
         requireText={env.tier === "prod" ? env.env : undefined}
         busy={restart.isPending}
         error={restart.error ? (restart.error as Error).message : null}

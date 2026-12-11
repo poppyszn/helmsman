@@ -116,7 +116,7 @@ function RunRow({ run, base, tz, onChanged }: { run: Run; base: string; tz: stri
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
         <button onClick={() => setOpen(!open)} className="flex items-center gap-3 text-left cursor-pointer min-w-0" aria-expanded={open}>
           {open ? <ChevronDown className="size-4 text-zinc-500" strokeWidth={1.5} /> : <ChevronRight className="size-4 text-zinc-500" strokeWidth={1.5} />}
-          <span className="font-mono text-sm font-semibold text-white">{run.action}</span>
+          <span className="font-mono text-sm font-semibold text-fg">{run.action}</span>
           <RunStatusBadge status={run.status} />
         </button>
         <span className="text-xs font-mono text-zinc-400">
@@ -189,7 +189,7 @@ function RunRow({ run, base, tz, onChanged }: { run: Run; base: string; tz: stri
           ))}
           {finished && run.gh_run_url && (
             <div>
-              <div className="mb-1.5 text-xs font-mono font-medium uppercase tracking-wider text-zinc-400">Log</div>
+              <div className="mb-1.5 text-xs font-mono font-medium text-zinc-400">Log</div>
               {logs.isLoading ? (
                 <div className="text-xs font-mono text-zinc-500">loading</div>
               ) : (logs.data?.logs ?? []).length === 0 ? (

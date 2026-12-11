@@ -141,7 +141,7 @@ export default function Layout() {
         <div className="flex items-center justify-between gap-1 px-1.5 pt-3" style={{ boxShadow: "0 -1px 0 var(--line)" }}>
           {!collapsed && (
             <div className="flex min-w-0 items-center gap-2">
-              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface-3 text-xs font-semibold uppercase text-fg">
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface-3 text-xs font-semibold  text-fg">
                 {me.user.login.slice(0, 1)}
               </span>
               <span className="truncate text-[13px] font-medium text-fg">{me.user.login}</span>

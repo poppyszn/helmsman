@@ -41,7 +41,7 @@ export default function Catalog() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-white tracking-tight">
+        <h1 className="text-2xl font-semibold tracking-tight">
           Catalog
         </h1>
         <Button
@@ -56,14 +56,14 @@ export default function Catalog() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Card className="p-5">
-          <div className="text-xs font-mono font-medium text-zinc-400 uppercase tracking-wider mb-2">Catalog File</div>
+          <div className="text-xs font-mono font-medium text-zinc-400 mb-2">Catalog File</div>
           <div className="font-mono text-sm text-zinc-200 truncate" title={data.path}>
             {data.path}
           </div>
         </Card>
 
         <Card className="p-5">
-          <div className="text-xs font-mono font-medium text-zinc-400 uppercase tracking-wider mb-2">Active Revision</div>
+          <div className="text-xs font-mono font-medium text-zinc-400 mb-2">Active Revision</div>
           <div className="font-mono text-sm text-zinc-100">
             {data.rev ? data.rev.slice(0, 10) : "none"}{" "}
             <span className="text-xs text-zinc-400">({data.apps} apps)</span>
@@ -71,7 +71,7 @@ export default function Catalog() {
         </Card>
 
         <Card className="p-5">
-          <div className="text-xs font-mono font-medium text-zinc-400 uppercase tracking-wider mb-2">Last Sync</div>
+          <div className="text-xs font-mono font-medium text-zinc-400 mb-2">Last Sync</div>
           <div className="font-mono text-sm text-zinc-300">
             {formatTime(data.loaded_at, me.display_tz)}
           </div>

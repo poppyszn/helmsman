@@ -50,7 +50,7 @@ function Chip({ on, onClick, children, title, disabled }: { on: boolean; onClick
       aria-pressed={on}
       className={cn(
         "rounded-md px-2.5 py-1 text-xs font-mono transition-colors cursor-pointer select-none disabled:opacity-30 disabled:cursor-not-allowed",
-        on ? "bg-surface-3 text-white" : "bg-surface-2 text-zinc-500 hover:text-zinc-300",
+        on ? "bg-surface-3 text-fg" : "bg-surface-2 text-zinc-500 hover:text-zinc-300",
       )}
     >
       {children}
@@ -172,7 +172,7 @@ export function LogHistory({ app, env, tz }: { app: string; env: string; tz: str
                 }}
                 className={cn(
                   "rounded-md px-2.5 py-1 cursor-pointer select-none transition-colors",
-                  range === r.id ? "bg-surface-3 text-white" : "text-zinc-400 hover:text-zinc-200",
+                  range === r.id ? "bg-surface-3 text-fg" : "text-zinc-400 hover:text-zinc-200",
                 )}
               >
                 {r.label}

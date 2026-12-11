@@ -165,7 +165,7 @@ function CommandPaletteModal({ onClose }: { onClose: () => void }) {
                   onMouseEnter={() => setSelectedIndex(idx)}
                   className={`flex items-center gap-3 rounded-lg px-3 py-2 text-xs cursor-pointer select-none transition-colors ${
                     isSelected
-                      ? "bg-surface-3 text-white"
+                      ? "bg-surface-3 text-fg"
                       : "text-zinc-400 hover:bg-surface-2 hover:text-zinc-200"
                   }`}
                 >

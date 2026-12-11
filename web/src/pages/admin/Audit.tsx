@@ -33,7 +33,7 @@ export default function Audit() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white tracking-tight">
+        <h1 className="text-2xl font-semibold tracking-tight">
           Audit Log
         </h1>
       </div>

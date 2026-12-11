@@ -45,13 +45,13 @@ function TagFilter({ tagList, selected, counts, ownTags, onToggle, onClear }: {
       <div ref={box} className="relative">
         <Button type="button" variant="outline" size="sm" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           <Tag className="size-3.5 text-zinc-500" strokeWidth={1.5} />
-          Tags{selected.length > 0 && <span className="rounded bg-surface-3 px-1.5 text-white">{selected.length}</span>}
+          Tags{selected.length > 0 && <span className="rounded bg-surface-3 px-1.5 text-fg">{selected.length}</span>}
           <ChevronDown className="size-3.5 text-zinc-500" strokeWidth={1.5} />
         </Button>
         {open && (
           <div role="group" aria-label="Filter by tag" onKeyDown={menuKeyDown} className="absolute left-0 z-20 mt-1.5 w-64 origin-top-left animate-pop-in rounded-xl bg-surface-0 p-2 shadow-2xl">
             {tagList.length > 8 && (
-              <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a tag..." aria-label="Find a tag" className="mb-2 h-8 bg-black text-xs" />
+              <Input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a tag..." aria-label="Find a tag" className="mb-2 h-8 bg-canvas text-xs" />
             )}
             <div className="max-h-64 overflow-y-auto">
               {shown.map((t) => (
@@ -64,7 +64,7 @@ function TagFilter({ tagList, selected, counts, ownTags, onToggle, onClear }: {
                   onClick={() => onToggle(t)}
                   className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs font-mono text-zinc-300 hover:bg-surface-3 cursor-pointer"
                 >
-                  <span className="flex size-4 items-center justify-center">{selected.includes(t) && <Check className="size-3.5 text-white" strokeWidth={2} />}</span>
+                  <span className="flex size-4 items-center justify-center">{selected.includes(t) && <Check className="size-3.5 text-fg" strokeWidth={2} />}</span>
                   <span className="flex-1 truncate">{t}</span>
                   <span className="text-zinc-500">{counts.get(t)}</span>
                 </button>
@@ -80,7 +80,7 @@ function TagFilter({ tagList, selected, counts, ownTags, onToggle, onClear }: {
           type="button"
           aria-label={`Remove tag ${t}`}
           onClick={() => onToggle(t)}
-          className="flex items-center gap-1.5 rounded-md bg-surface-3 px-2.5 py-1.5 text-xs font-mono text-white cursor-pointer"
+          className="flex items-center gap-1.5 rounded-md bg-surface-3 px-2.5 py-1.5 text-xs font-mono text-fg cursor-pointer"
         >
           {t}
           <X className="size-3 text-zinc-400" strokeWidth={2} />
@@ -413,9 +413,9 @@ export default function Apps() {
                 onChange={(e) => chooseOrg(e.target.value)}
                 className="h-9 cursor-pointer rounded-[7px] bg-surface-2 px-3 text-[13px] text-fg shadow-[inset_0_0_0_1px_var(--line-strong)] focus:outline-none"
               >
-                <option value="" className="bg-black text-white">All organizations</option>
+                <option value="" className="bg-canvas text-fg">All organizations</option>
                 {orgs.map((o) => (
-                  <option key={o} value={o} className="bg-black text-white">
+                  <option key={o} value={o} className="bg-canvas text-fg">
                     {o}
                   </option>
                 ))}
@@ -491,7 +491,7 @@ function Tools({ tools, total, admin }: { tools: CustomApp[]; total: number; adm
   return (
     // Pinned to the bottom of the window, so the tools stay in reach however long the list of apps is. A tall tools
     // section scrolls inside itself, so the apps always keep most of the screen.
-    <section aria-label="Tools" className="sticky bottom-0 z-10 max-h-[40vh] space-y-3 overflow-y-auto bg-black pb-4 pt-3">
+    <section aria-label="Tools" className="sticky bottom-0 z-10 max-h-[40vh] space-y-3 overflow-y-auto bg-canvas pb-4 pt-3">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <Wrench className="size-4 text-zinc-500" strokeWidth={1.75} />
@@ -518,19 +518,19 @@ function Tools({ tools, total, admin }: { tools: CustomApp[]; total: number; adm
         >
           <label className="block text-xs font-mono text-zinc-400">
             Name
-            <Input className="mt-1.5 bg-black" placeholder="Grafana" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+            <Input className="mt-1.5 bg-canvas" placeholder="Grafana" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </label>
           <label className="block text-xs font-mono text-zinc-400">
             Address
-            <Input className="mt-1.5 bg-black" placeholder="https://grafana.example.com" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} />
+            <Input className="mt-1.5 bg-canvas" placeholder="https://grafana.example.com" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} />
           </label>
           <label className="block text-xs font-mono text-zinc-400 sm:col-span-2">
             Description <span className="text-zinc-600">(optional)</span>
-            <Input className="mt-1.5 bg-black" placeholder="Dashboards and alerts" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+            <Input className="mt-1.5 bg-canvas" placeholder="Dashboards and alerts" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           </label>
           <label className="block text-xs font-mono text-zinc-400 sm:col-span-2">
             Tags <span className="text-zinc-600">(optional, separated by commas: they appear in the tag filter)</span>
-            <Input className="mt-1.5 bg-black" placeholder="monitoring, prod" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} />
+            <Input className="mt-1.5 bg-canvas" placeholder="monitoring, prod" value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} />
           </label>
           {err && (
             <p role="alert" className="rounded-lg bg-rose-500/10 p-3 text-sm text-rose-300 sm:col-span-2">
@@ -576,7 +576,7 @@ function Tools({ tools, total, admin }: { tools: CustomApp[]; total: number; adm
                     title="Edit"
                     aria-label={`Edit ${t.name}`}
                     onClick={() => { setErr(null); setForm({ id: t.id, name: t.name, url: t.url, description: t.description, tags: t.tags.join(", ") }); }}
-                    className="rounded p-1.5 text-zinc-400 hover:bg-zinc-900 hover:text-white"
+                    className="rounded p-1.5 text-zinc-400 hover:bg-zinc-900 hover:text-fg"
                   >
                     <Pencil className="size-3.5" strokeWidth={1.5} />
                   </button>

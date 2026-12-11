@@ -30,7 +30,7 @@ export default function GitHub() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">GitHub</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">GitHub</h1>
           <p className="mt-1 text-sm text-zinc-400">
             The GitHub App must be installed on each repository, and its migrate workflow needs a workflow_dispatch trigger. A repository that fails these checks has its actions disabled.
             {q.data?.api_url ? ` Runs are sent to ${q.data.api_url}.` : ""}
@@ -44,7 +44,7 @@ export default function GitHub() {
       <section aria-label="Organizations" className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-white">Organizations</h2>
+            <h2 className="text-lg font-semibold text-fg">Organizations</h2>
             <p className="mt-1 text-sm text-zinc-400">
               People only see apps from organizations they belong to. An organization is connected once someone from it has signed in; until then, an owner or member has to grant the OAuth App access to it.
             </p>

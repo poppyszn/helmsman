@@ -41,7 +41,7 @@ export function AgentContainers({ agentId }: { agentId: string }) {
   return (
     <Card className="space-y-4 bg-surface-1 p-5" aria-label={`Containers on ${agentId}`}>
       <div>
-        <h2 className="text-base font-semibold text-white">Containers on {agentId}</h2>
+        <h2 className="text-base font-semibold text-fg">Containers on {agentId}</h2>
         <p className="mt-1 text-sm text-zinc-400">
           Services found on this host. Pick the ones to add to Helmsman and it drafts the two files to change. Services that are not exposed appear here only while the agent has <code className="font-mono text-zinc-300">discovery: true</code>
           , and only their names, image and state are reported.
@@ -64,7 +64,7 @@ export function AgentContainers({ agentId }: { agentId: string }) {
                 onChange={() => toggle(c)}
                 className="size-4 accent-sky-400"
               />
-              <span className="font-mono text-sm text-white">{key(c)}</span>
+              <span className="font-mono text-sm text-fg">{key(c)}</span>
               <span className="min-w-0 truncate font-mono text-xs text-zinc-500">{c.image}</span>
               <span className="font-mono text-xs text-zinc-400">{c.state}</span>
               <span className="ml-auto">{status(c)}</span>
@@ -78,16 +78,16 @@ export function AgentContainers({ agentId }: { agentId: string }) {
           <div className="grid gap-3 sm:grid-cols-3">
             <label className="block text-xs font-mono text-zinc-400">
               Repository
-              <Input className="mt-1.5 bg-black" placeholder="my-org/my-app" value={repo} onChange={(e) => setRepo(e.target.value)} />
+              <Input className="mt-1.5 bg-canvas" placeholder="my-org/my-app" value={repo} onChange={(e) => setRepo(e.target.value)} />
             </label>
             <label className="block text-xs font-mono text-zinc-400">
               Environment name
-              <Input className="mt-1.5 bg-black" value={env} onChange={(e) => setEnv(e.target.value)} />
+              <Input className="mt-1.5 bg-canvas" value={env} onChange={(e) => setEnv(e.target.value)} />
             </label>
             <label className="block text-xs font-mono text-zinc-400">
               Tier
               <select
-                className="mt-1.5 h-9 w-full rounded-md bg-black px-3 text-xs text-zinc-100"
+                className="mt-1.5 h-9 w-full rounded-md bg-canvas px-3 text-xs text-zinc-100"
                 value={tier}
                 onChange={(e) => setTier(e.target.value as "nonprod" | "prod")}
               >

@@ -26,7 +26,7 @@ export const rowTint = (p: Parsed): string => {
 };
 
 function LevelBadge({ level }: { level: Level }) {
-  return <span className={cn("mr-2 inline-block w-[3.75rem] rounded px-1.5 text-center text-xs font-semibold uppercase tracking-wide", badge[level])}>{level}</span>;
+  return <span className={cn("mr-2 inline-block w-[3.75rem] rounded px-1.5 text-center text-xs font-semibold  tracking-wide", badge[level])}>{level}</span>;
 }
 
 const statusColor = (s: number) => (s >= 500 ? "text-rose-300" : s >= 400 ? "text-amber-300" : s >= 300 ? "text-cyan-300" : "text-emerald-300");

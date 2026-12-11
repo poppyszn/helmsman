@@ -75,7 +75,7 @@ export default function Bindings() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-white tracking-tight">
+        <h1 className="text-2xl font-semibold tracking-tight">
           Access & Roles
         </h1>
       </div>
@@ -98,8 +98,8 @@ export default function Bindings() {
               value={form.subject_type}
               onChange={(e) => setForm({ ...form, subject_type: e.target.value })}
             >
-              <option value="user" className="bg-black text-white">User</option>
-              <option value="team" className="bg-black text-white">Team</option>
+              <option value="user" className="bg-canvas text-fg">User</option>
+              <option value="team" className="bg-canvas text-fg">Team</option>
             </select>
           </label>
 
@@ -123,7 +123,7 @@ export default function Bindings() {
               onChange={(e) => setForm({ ...form, role_id: Number(e.target.value) })}
             >
               {roles.data?.map((r) => (
-                <option key={r.id} value={r.id} className="bg-black text-white">
+                <option key={r.id} value={r.id} className="bg-canvas text-fg">
                   {r.name}
                 </option>
               ))}
@@ -143,9 +143,9 @@ export default function Bindings() {
                 setForm({ ...form, app_id: appId, env: keepEnv ? form.env : "*" });
               }}
             >
-              <option value="*" className="bg-black text-white">* (all apps)</option>
+              <option value="*" className="bg-canvas text-fg">All apps</option>
               {apps.data?.map((a) => (
-                <option key={a.id} value={a.id} className="bg-black text-white">
+                <option key={a.id} value={a.id} className="bg-canvas text-fg">
                   {a.name}
                 </option>
               ))}
@@ -160,10 +160,10 @@ export default function Bindings() {
               value={form.env}
               onChange={(e) => setForm({ ...form, env: e.target.value })}
             >
-              <option value="*" className="bg-black text-white">* (all non-prod)</option>
-              <option value="**" className="bg-black text-white">** (all, including prod)</option>
+              <option value="*" className="bg-canvas text-fg">All non-prod</option>
+              <option value="**" className="bg-canvas text-fg">All, including prod</option>
               {envNames.map((n) => (
-                <option key={n} value={n} className="bg-black text-white">
+                <option key={n} value={n} className="bg-canvas text-fg">
                   {n}
                 </option>
               ))}
@@ -195,7 +195,7 @@ export default function Bindings() {
           {bindings.data?.map((b) => (
             <Tr key={b.id}>
               <Td>
-                <div className="font-mono text-sm font-semibold text-white">
+                <div className="font-mono text-sm font-semibold text-fg">
                   {b.subject_name}
                 </div>
                 <div className="text-xs text-zinc-500 font-mono">{b.subject_type}</div>
@@ -203,12 +203,12 @@ export default function Bindings() {
               <Td>
                 <Badge tone="indigo">{b.role_name}</Badge>
               </Td>
-              <Td className="font-mono text-xs text-zinc-300">
-                {b.app_id}
+              <Td className="text-[13px] text-zinc-300">
+                {b.app_id === "*" ? "All apps" : <span className="font-mono">{b.app_id}</span>}
               </Td>
-              <Td className="font-mono text-xs text-zinc-300">
-                <Badge tone={b.env === "prod" ? "prod" : "default"}>
-                  {b.env}
+              <Td>
+                <Badge tone={b.env === "prod" || b.env === "**" ? "prod" : "default"}>
+                  {b.env === "*" ? "all non-prod" : b.env === "**" ? "all, including prod" : b.env}
                 </Badge>
               </Td>
               <Td className="text-right">
