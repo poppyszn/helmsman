@@ -51,7 +51,7 @@ test("an admin grants a role from the request, and the person gets in", async ({
 
     // grace is let in. The page checks again by itself; reloading is just quicker.
     await gp.reload();
-    await expect(gp.getByRole("heading", { name: "Applications" })).toBeVisible();
+    await expect(gp.getByRole("heading", { name: "Apps", exact: true })).toBeVisible();
     await expect(gp.getByRole("link", { name: /Demo App/ })).toBeVisible();
   } finally {
     // Leave things as they were: take the binding away again.

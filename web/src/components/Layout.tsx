@@ -142,7 +142,7 @@ export default function Layout() {
           {!collapsed && (
             <div className="flex min-w-0 items-center gap-2">
               <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface-3 text-xs font-semibold  text-fg">
-                {me.user.login.slice(0, 1)}
+                {me.user.login.slice(0, 1).toUpperCase()}
               </span>
               <span className="truncate text-[13px] font-medium text-fg">{me.user.login}</span>
             </div>

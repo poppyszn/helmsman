@@ -26,7 +26,7 @@ function runAt(page: Page, id: string): Run {
 async function openRuns(page: Page, env: "staging" | "prod" = "staging") {
   await page.goto("/apps/demo-app");
   if (env === "prod") await page.getByRole("tab", { name: /prod/ }).click();
-  await page.getByRole("button", { name: "runs", exact: true }).click();
+  await page.getByRole("tab", { name: "Runs", exact: true }).click();
   await expect(page.getByRole("button", { name: "Run migrations" })).toBeVisible();
 }
 
@@ -154,14 +154,14 @@ test("a run that never appears on GitHub becomes unknown with a link", async ({ 
 
 test("the deployments tab lists the deploy workflow runs", async ({ page }) => {
   await page.goto("/apps/demo-app");
-  await page.getByRole("button", { name: "deployments", exact: true }).click();
+  await page.getByRole("tab", { name: "Deployments", exact: true }).click();
   await expect(page.getByRole("columnheader", { name: "Commit" })).toBeVisible();
   await expect(page.getByRole("row").filter({ hasText: "succeeded" }).first()).toBeVisible();
 });
 
 test("a deployment shows its steps and the log of each job", async ({ page }) => {
   await page.goto("/apps/demo-app");
-  await page.getByRole("button", { name: "deployments", exact: true }).click();
+  await page.getByRole("tab", { name: "Deployments", exact: true }).click();
   await page.getByRole("button", { name: "Show steps" }).first().click();
   await expect(page.getByText("Set up job").first()).toBeVisible();
   await expect(page.getByText("Complete job").first()).toBeVisible();
@@ -176,7 +176,7 @@ test.describe("who may run what", () => {
     const ctx = await browser.newContext({ storageState: authFile("carol"), baseURL: test.info().project.use.baseURL });
     const page = await ctx.newPage();
     await page.goto("/apps/demo-app");
-    await page.getByRole("button", { name: "runs", exact: true }).click();
+    await page.getByRole("tab", { name: "Runs", exact: true }).click();
     await expect(page.getByRole("button", { name: "Run migrations" })).toBeDisabled();
     await expect(page.getByRole("button", { name: "Run seed" })).toBeDisabled();
     await ctx.close();

@@ -165,7 +165,7 @@ export function LogViewer({
   return (
     <section aria-label="Logs" className="space-y-2.5">
       {/* Precision Controls Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono py-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 py-1 text-[13px]">
         <div className="flex flex-wrap items-center gap-2.5">
           {active ? (
             <Button
@@ -230,8 +230,9 @@ export function LogViewer({
               type="checkbox"
               checked={follow}
               onChange={(e) => setFollow(e.target.checked)}
-              className="rounded size-3.5 accent-white cursor-pointer"
+              className="sr-only"
             />
+            <span aria-hidden className="switch" />
             follow
           </label>
 
@@ -240,13 +241,15 @@ export function LogViewer({
               type="checkbox"
               checked={hideAccess}
               onChange={(e) => setHideAccess(e.target.checked)}
-              className="rounded size-3.5 accent-white cursor-pointer"
+              className="sr-only"
             />
+            <span aria-hidden className="switch" />
             hide access lines
           </label>
 
           <label className="flex items-center gap-2 px-1 text-xs text-zinc-400 cursor-pointer select-none" title="Show lines exactly as the app wrote them">
-            <input type="checkbox" checked={raw} onChange={(e) => setRaw(e.target.checked)} className="rounded size-3.5 accent-white cursor-pointer" />
+            <input type="checkbox" checked={raw} onChange={(e) => setRaw(e.target.checked)} className="sr-only" />
+            <span aria-hidden className="switch" />
             raw
           </label>
 

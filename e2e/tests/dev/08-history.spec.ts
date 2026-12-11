@@ -48,7 +48,7 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 
 async function openHistory(page: Page) {
   await page.goto("/apps/static-demo");
-  await page.getByRole("button", { name: "history", exact: true }).click();
+  await page.getByRole("radio", { name: "History", exact: true }).click();
   await expect(page.getByRole("region", { name: "Log history" })).toBeVisible();
 }
 

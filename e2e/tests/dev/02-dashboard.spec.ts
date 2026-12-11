@@ -20,7 +20,7 @@ test.describe("alice (admin)", () => {
     await page.goto("/apps/demo-app");
     await page.getByRole("tab", { name: "prod" }).click();
     await expect(page).toHaveURL(/\/apps\/demo-app\/prod$/);
-    await page.getByRole("button", { name: "deployments", exact: true }).click();
+    await page.getByRole("tab", { name: "Deployments", exact: true }).click();
     await expect(page).toHaveURL(/\/apps\/demo-app\/prod\/deployments$/);
     await page.reload();
     await expect(page.getByRole("tab", { name: "prod" })).toHaveAttribute("aria-selected", "true");
@@ -80,7 +80,7 @@ test.describe("alice (admin)", () => {
     await expect(page.getByText("Container", { exact: true })).toBeVisible();
     await expect(page.getByText(/^running$/i)).toBeVisible();
     await expect(page.getByText("Host agent")).toBeVisible();
-    await expect(page.getByText("online", { exact: true })).toBeVisible();
+    await expect(page.getByText(/^online$/i)).toBeVisible();
   });
 
   test("switching to prod shows that environment", async ({ page }) => {

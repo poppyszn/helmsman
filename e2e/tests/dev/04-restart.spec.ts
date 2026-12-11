@@ -6,7 +6,7 @@ test.describe("bob restarts a container", () => {
 
   test("staging restarts after one confirmation and the event shows up", async ({ page }) => {
     await page.goto("/apps/demo-app");
-    await expect(page.getByText("online", { exact: true })).toBeVisible();
+    await expect(page.getByText(/^online$/i)).toBeVisible();
     await page.getByRole("button", { name: "Restart container" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByRole("heading", { name: "Restart demo-app/staging?" })).toBeVisible();

@@ -5,7 +5,7 @@ import { authFile, loginAs } from "../support";
 for (const user of ["alice", "bob", "carol", "erin"]) {
   setup(`sign in as ${user}`, async ({ page }) => {
     await loginAs(page, user);
-    await page.getByRole("heading", { name: "Applications" }).waitFor();
+    await page.getByRole("heading", { name: "Apps", exact: true }).waitFor();
     await page.context().storageState({ path: authFile(user) });
   });
 }

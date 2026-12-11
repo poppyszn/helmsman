@@ -7,7 +7,7 @@ test.describe("a developer", () => {
 
   test("sees what happened to an environment, newest first, and can filter it", async ({ page }) => {
     await page.goto("/apps/demo-app");
-    await page.getByRole("button", { name: "timeline", exact: true }).click();
+    await page.getByRole("tab", { name: "Timeline", exact: true }).click();
     // The fake GitHub keeps a little deploy history, and the dev agent reports container events.
     const deploys = page.locator('li[data-kind="deploy"]');
     await expect(deploys.first()).toBeVisible();
@@ -30,7 +30,7 @@ test.describe("a viewer", () => {
 
   test("sees the timeline of the environment they may view", async ({ page }) => {
     await page.goto("/apps/demo-app");
-    await page.getByRole("button", { name: "timeline", exact: true }).click();
+    await page.getByRole("tab", { name: "Timeline", exact: true }).click();
     await expect(page.getByRole("group", { name: "Filter the timeline" })).toBeVisible();
   });
 });

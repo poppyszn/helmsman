@@ -19,7 +19,7 @@ const runAt = (page: Page, id: string): Run => {
 async function openProdRuns(page: Page) {
   await page.goto("/apps/demo-app");
   await page.getByRole("tab", { name: /prod/ }).click();
-  await page.getByRole("button", { name: "runs", exact: true }).click();
+  await page.getByRole("tab", { name: "Runs", exact: true }).click();
   await expect(page.getByRole("button", { name: "Run migrations" })).toBeEnabled();
 }
 

@@ -196,15 +196,14 @@ Login at http://localhost:5173 using the fake GitHub OAuth picker:
 - Audited twice: Once when the restart is requested, and once with the final execution result from the agent.
 
 ### F. Frontend Design System & UI Architecture (`docs/design-system.md`)
-- Helmsman strictly follows the **Vercel Geist Minimalist** design aesthetic: pure black canvas (`#000000`), flat tonal surface elevation (`#0a0a0d`, `#121215`, `#141418`) instead of noisy boxy borders, and high-contrast typography.
+- Helmsman's look is **quiet surfaces, loud status**: cool neutral surfaces (dark default, light theme via `[data-theme]`), one accent for the single action on a page, four status colors, and orange that means production only. Tokens live in `web/src/index.css`; use them (`bg-surface-1`, `text-fg`, `text-down`, `bg-prod`), not raw hex.
 - **Inviolable UI Rules**:
-  - **Zero Emojis**: Always use `lucide-react` icons with `strokeWidth={1.5}` or `2`; emojis are strictly prohibited in the UI.
-  - **No Border Clutter**: Avoid wrapping sections or cards in `1px` border lines. Rely on background tonal contrast.
-  - **Typography Floor**: No sub-12px microtext (`text-[10px]`, `text-[11px]` are forbidden). Base body is 14-15px; telemetry metrics are 24px bold monospace.
-  - **Single Calm Status Indicators**: Use `StatusBadge` (8px glowing dot) rather than repetitive, flashing "LIVE" markers.
-  - **Explicit Action Icons**: Toggle buttons must show the action they will perform (e.g. Pause icon when streaming, Play icon when paused to resume).
-  - **Calm Motion**: Pages fade up, popovers pop in, sections fade open, loading uses skeletons. Only opacity and transform, 120 to 220ms, nothing looping, and `prefers-reduced-motion` turns it all off (`docs/design-system.md` section 5).
-- Refer to `docs/design-system.md` for full component specifications, surface elevation tokens, and quality gates (`cd web && npm run typecheck && npm run lint`).
+  - **Zero Emojis**: use `lucide-react` icons (`strokeWidth` 1.5 to 2). Keep the anchor icon as the logo.
+  - **Typography Floor**: nothing under 12px. Body 14px, UI 13px, numbers and ids in mono with tabular figures.
+  - **Status is a dot plus a word** (`StatusBadge`, `StatusDot`), never color alone; red is only failure; orange is only production.
+  - **Explicit Action Icons**: toggles show the action they will perform (Pause while streaming, Play when paused).
+  - **Purposeful Motion**: springs from `web/src/lib/motion.ts` (page enter, stagger, shared-element app row to detail, sliding indicators, count-ups, status pulse). Only opacity and transform animate; only live and in-progress states loop; `prefers-reduced-motion` turns it all off.
+- Refer to `docs/design-system.md` for tokens, the motion table and component list, and run `cd web && npm run typecheck && npm run lint && npm test` before finishing.
 
 ---
 

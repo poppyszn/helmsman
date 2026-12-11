@@ -63,7 +63,7 @@ test.describe("as an admin", () => {
 
     // History now works for an environment.
     await page.goto("/apps/static-demo");
-    await page.getByRole("button", { name: "history", exact: true }).click();
+    await page.getByRole("radio", { name: "History", exact: true }).click();
     await expect(page.getByRole("region", { name: "Log history" })).toBeVisible();
 
     // Turn it off: history says so, and points an admin to this page.
@@ -72,7 +72,7 @@ test.describe("as an admin", () => {
     await expect(page.getByRole("status")).toContainText("Log history is off");
     await expect(page.getByText("turned off", { exact: true })).toBeVisible();
     await page.goto("/apps/static-demo");
-    await page.getByRole("button", { name: "history", exact: true }).click();
+    await page.getByRole("radio", { name: "History", exact: true }).click();
     await expect(page.getByText("Log history is not connected.")).toBeVisible();
     await page.getByRole("link", { name: "Connect Loki in Integrations" }).click();
     await expect(page).toHaveURL(/\/admin\/integrations/);

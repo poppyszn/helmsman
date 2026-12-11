@@ -405,7 +405,7 @@ export default function Apps() {
 
         <div className="flex flex-wrap items-center gap-3">
           {orgs.length > 1 && (
-            <label className="flex items-center gap-2 text-xs font-mono text-zinc-400">
+            <label className="flex items-center gap-2 text-[13px] text-zinc-400">
               Organization
               <select
                 aria-label="Organization"
@@ -516,11 +516,11 @@ function Tools({ tools, total, admin }: { tools: CustomApp[]; total: number; adm
             save.mutate(form);
           }}
         >
-          <label className="block text-xs font-mono text-zinc-400">
+          <label className="block text-[13px] text-zinc-400">
             Name
             <Input className="mt-1.5 bg-canvas" placeholder="Grafana" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </label>
-          <label className="block text-xs font-mono text-zinc-400">
+          <label className="block text-[13px] text-zinc-400">
             Address
             <Input className="mt-1.5 bg-canvas" placeholder="https://grafana.example.com" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} />
           </label>
@@ -563,7 +563,7 @@ function Tools({ tools, total, admin }: { tools: CustomApp[]; total: number; adm
                 <div className="mt-1 flex items-center gap-2">
                   <span className="truncate font-mono text-xs text-zinc-600">{new URL(t.url).host}</span>
                   {t.tags.map((x) => (
-                    <span key={x} className="rounded bg-surface-3 px-1.5 py-0.5 text-xs font-mono text-zinc-400">
+                    <span key={x} className="rounded bg-surface-3 px-1.5 py-0.5 font-mono text-xs text-zinc-400">
                       {x}
                     </span>
                   ))}
