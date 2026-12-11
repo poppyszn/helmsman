@@ -10,11 +10,10 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-accent text-accent-fg hover:brightness-110 shadow-[0_1px_0_rgba(255,255,255,0.18)_inset]",
-        outline: "bg-surface-2 text-fg hover:bg-surface-3 shadow-[inset_0_0_0_1px_var(--line-strong)]",
+        outline: "bg-surface-2 text-fg hover:bg-surface-3",
         secondary: "bg-surface-3 text-fg hover:brightness-110",
         ghost: "text-zinc-400 hover:bg-surface-2 hover:text-fg",
         destructive: "bg-down/15 text-down hover:bg-down/25 font-semibold",
-        prod: "bg-prod text-[#1a0d02] font-semibold hover:brightness-110",
       },
       size: {
         default: "h-9 px-4 text-[13px]",

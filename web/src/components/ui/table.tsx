@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 
 export function Table({ className, ...p }: React.TableHTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="overflow-x-auto rounded-xl bg-surface-1 shadow-[inset_0_0_0_1px_var(--line)]">
+    <div className="overflow-x-auto rounded-2xl bg-surface-1 shadow-[var(--shadow-raised)]">
       <table className={cn("w-full border-separate border-spacing-0 text-left text-[13px]", className)} {...p} />
     </div>
   );
@@ -12,7 +12,7 @@ export function Table({ className, ...p }: React.TableHTMLAttributes<HTMLTableEl
 export const Th = ({ className, ...p }: React.ThHTMLAttributes<HTMLTableCellElement>) => (
   <th
     className={cn(
-      "sticky top-0 z-[1] h-9 px-4 text-xs font-medium text-zinc-500 bg-surface-2 first:rounded-tl-xl last:rounded-tr-xl",
+      "sticky top-0 z-[1] h-10 px-4 text-xs font-medium text-zinc-500 bg-surface-1",
       className
     )}
     {...p}
@@ -22,7 +22,7 @@ export const Th = ({ className, ...p }: React.ThHTMLAttributes<HTMLTableCellElem
 export const Td = ({ className, ...p }: React.TdHTMLAttributes<HTMLTableCellElement>) => (
   <td
     className={cn(
-      "px-4 py-3 align-middle text-[13px] text-fg border-t border-line group-first/row:border-t-0",
+      "px-4 py-3.5 align-middle text-[13px] text-fg",
       className
     )}
     {...p}

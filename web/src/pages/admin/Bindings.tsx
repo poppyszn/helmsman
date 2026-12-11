@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trash2 } from "lucide-react";
+import { envLabel } from "@/lib/envname";
 import { api, type App } from "@/lib/api";
 import { catalogEnvNames } from "@/lib/catalog";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
@@ -208,7 +209,7 @@ export default function Bindings() {
               </Td>
               <Td>
                 <Badge tone={b.env === "prod" || b.env === "**" ? "prod" : "default"}>
-                  {b.env === "*" ? "all non-prod" : b.env === "**" ? "all, including prod" : b.env}
+                  {b.env === "*" ? "All non-production" : b.env === "**" ? "All, including production" : envLabel(b.env)}
                 </Badge>
               </Td>
               <Td className="text-right">

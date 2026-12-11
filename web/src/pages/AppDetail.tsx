@@ -16,8 +16,9 @@ import { LiveDot, StatusBadge, StatusDot } from "@/components/StatusBadge";
 import { Segmented } from "@/components/Segmented";
 import { Tabs } from "@/components/Tabs";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
-import { motion, AnimatePresence } from "motion/react";
+import { motion } from "motion/react";
 import { spring } from "@/lib/motion";
+import { envLabel } from "@/lib/envname";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { LogViewer } from "@/components/LogViewer";
 import { LogHistory } from "@/components/LogHistory";
@@ -82,12 +83,6 @@ export default function AppDetail() {
 
   return (
     <div className="space-y-6">
-      {/* In production a 2px orange rule runs over the whole window: production is a place. */}
-      <AnimatePresence>
-        {env.tier === "prod" && (
-          <motion.div key="prod-rule" aria-hidden initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} exit={{ opacity: 0 }} transition={spring.page} style={{ transformOrigin: "left" }} className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 bg-prod" />
-        )}
-      </AnimatePresence>
       {/* App Header: the repository above the title, which is also the switcher between its apps */}
       <div className="space-y-2">
         <p className="font-mono text-[13px] text-zinc-500">
@@ -132,7 +127,7 @@ export default function AppDetail() {
       </div>
 
       {/* Environment switcher: one segmented control, a health dot on each, production marked with the orange diamond */}
-      <div role="tablist" aria-label="Environments" className="inline-flex flex-wrap rounded-[9px] bg-surface-2 p-0.5 text-[13px] font-medium shadow-[inset_0_0_0_1px_var(--line)]">
+      <div role="tablist" aria-label="Environments" className="inline-flex flex-wrap rounded-[9px] bg-surface-2 p-0.5 text-[13px] font-medium">
         {data.environments.map((e) => {
           const isActive = e.env === env.env;
           return (
@@ -144,12 +139,11 @@ export default function AppDetail() {
               className={`relative flex cursor-pointer select-none items-center gap-2 rounded-[7px] px-3 py-1.5 transition-colors ${isActive ? "text-fg" : "text-zinc-400 hover:text-fg"}`}
             >
               {isActive && (
-                <motion.span layoutId="env-indicator" transition={spring.indicator} className="absolute inset-0 rounded-[7px] bg-surface-3 shadow-[inset_0_0_0_1px_var(--line-strong)]" />
+                <motion.span layoutId="env-indicator" transition={spring.indicator} className="absolute inset-0 rounded-[7px] bg-surface-3" />
               )}
               <span className="relative flex items-center gap-2">
                 <StatusDot status={e.status} />
-                <span className="font-mono">{e.env}</span>
-                {e.tier === "prod" && <span aria-label="production" title="Production" className="size-1.5 rotate-45 bg-prod" />}
+                <span>{envLabel(e.env)}</span>
               </span>
             </button>
           );
@@ -235,7 +229,7 @@ function EnvInspector({ app, env, tab: activeTab, onTab: setActiveTab }: { app: 
         </div>
 
         <Button
-          variant={env.tier === "prod" ? "prod" : "default"}
+          variant="default"
           size="default"
           onClick={() => setConfirm(true)}
           disabled={!s.can_restart}
@@ -398,7 +392,7 @@ function EnvInspector({ app, env, tab: activeTab, onTab: setActiveTab }: { app: 
         title={`Restart ${app}/${env.env}?`}
         body={
           env.tier === "prod" ? (
-            <span className="text-prod">
+            <span className="text-fg">
               This is a production environment. Active connections may be disrupted.
             </span>
           ) : (
@@ -406,8 +400,7 @@ function EnvInspector({ app, env, tab: activeTab, onTab: setActiveTab }: { app: 
           )
         }
         confirmLabel="Restart container"
-        tone={env.tier === "prod" ? "prod" : "default"}
-        requireText={env.tier === "prod" ? env.env : undefined}
+                requireText={env.tier === "prod" ? env.env : undefined}
         busy={restart.isPending}
         error={restart.error ? (restart.error as Error).message : null}
         onConfirm={() => restart.mutate()}
@@ -420,7 +413,7 @@ function EnvInspector({ app, env, tab: activeTab, onTab: setActiveTab }: { app: 
 /** One of the four facts above the tabs: a quiet label, the value, a line of context. */
 function Fact({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="space-y-1 rounded-xl bg-surface-1 p-4 shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:bg-surface-2">
+    <div className="space-y-1 rounded-2xl bg-surface-1 p-4 shadow-[var(--shadow-raised)] transition-colors hover:bg-surface-2">
       <div className="text-xs font-medium text-zinc-500">{label}</div>
       {children}
     </div>

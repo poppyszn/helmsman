@@ -29,7 +29,7 @@ export default function NoAccess({ me }: { me: Me }) {
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-canvas px-4 text-zinc-100" aria-labelledby="no-access-title">
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={spring.page} className="w-full max-w-md space-y-6 rounded-2xl bg-surface-1 p-8 shadow-[var(--shadow-raised),inset_0_0_0_1px_var(--line)]">
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={spring.page} className="w-full max-w-md space-y-6 rounded-2xl bg-surface-1 p-8 shadow-[var(--shadow-raised)]">
         <div className="flex items-center gap-2.5 text-sm font-semibold tracking-tight">
           <Anchor className="size-5" strokeWidth={2} />
           Helmsman

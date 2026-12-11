@@ -73,7 +73,7 @@ function Breakglass() {
     }
   };
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-xl bg-surface-1 p-5 text-left shadow-[inset_0_0_0_1px_var(--line)]">
+    <form onSubmit={submit} className="space-y-3 rounded-xl bg-surface-1 p-5 text-left">
       <p className="text-xs text-zinc-400 font-mono">Local admin sign-in. Every attempt is audited.</p>
       {err && <p role="alert" className="rounded-lg bg-rose-500/10 p-3 text-xs text-rose-300 font-mono">{err}</p>}
       <label className="block text-xs font-mono text-zinc-400">

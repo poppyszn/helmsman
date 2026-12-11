@@ -8,8 +8,6 @@ type Props = {
   body: React.ReactNode;
   confirmLabel: string;
   requireText?: string;
-  /** "prod" turns the confirm orange and marks the dialog with the production diamond. */
-  tone?: "default" | "prod";
   busy?: boolean;
   error?: string | null;
   onConfirm: () => void;
@@ -22,7 +20,6 @@ export function ConfirmDialog({
   body,
   confirmLabel,
   requireText,
-  tone = "default",
   busy,
   error,
   onConfirm,
@@ -50,11 +47,10 @@ export function ConfirmDialog({
         e.preventDefault();
         if (!busy) onCancel();
       }}
-      className={`m-auto w-full max-w-md animate-pop-in rounded-2xl bg-surface-1 p-6 text-fg shadow-[var(--shadow-overlay),inset_0_0_0_1px_var(--line-strong)] backdrop:animate-fade-in backdrop:bg-black/60 backdrop:backdrop-blur-sm ${tone === "prod" ? "border-t-2 border-prod" : ""}`}
+      className={`m-auto w-full max-w-md animate-pop-in rounded-2xl bg-surface-1 p-6 text-fg shadow-[var(--shadow-overlay)] backdrop:animate-fade-in backdrop:bg-black/60 backdrop:backdrop-blur-sm`}
     >
       <div>
         <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight">
-          {tone === "prod" && <span aria-hidden className="size-2 rotate-45 bg-prod" />}
           {title}
         </h2>
         <div className="mt-2 text-sm text-zinc-300 leading-relaxed">{body}</div>
@@ -81,12 +77,12 @@ export function ConfirmDialog({
         </p>
       )}
 
-      <div className="mt-5 flex justify-end gap-2.5 pt-4" style={{ boxShadow: "0 -1px 0 var(--line)" }}>
+      <div className="mt-5 flex justify-end gap-2.5 pt-4">
         <Button variant="ghost" size="default" onClick={onCancel} disabled={busy}>
           Cancel
         </Button>
         <Button
-          variant={tone === "prod" ? "prod" : "destructive"}
+          variant="destructive"
           size="default"
           onClick={onConfirm}
           disabled={!ok || busy}

@@ -15,7 +15,7 @@ export function Badge({
   const tones: Record<BadgeTone, string> = {
     default: "bg-surface-3 text-zinc-300",
     // Production is orange and carries a diamond; red is only ever failure.
-    prod: "bg-prod/15 text-prod font-semibold",
+    prod: "bg-surface-3 text-prod font-medium",
     ok: "bg-healthy/15 text-healthy font-medium",
     bad: "bg-down/15 text-down font-medium",
     warn: "bg-degraded/15 text-degraded font-medium",
@@ -31,7 +31,6 @@ export function Badge({
         className
       )}
     >
-      {tone === "prod" && <span aria-hidden className="size-1.5 rotate-45 bg-prod" />}
       {children}
     </span>
   );

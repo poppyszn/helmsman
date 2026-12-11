@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { spring } from "@/lib/motion";
 import { useTheme } from "@/lib/theme";
+import { envLabel } from "@/lib/envname";
 import { api, useMe } from "@/lib/api";
 import { signOut, visibleNavItems } from "@/lib/nav";
 import { CommandPalette } from "@/components/CommandPalette";
@@ -80,7 +81,7 @@ export default function Layout() {
               <motion.span
                 layoutId="nav-indicator"
                 transition={spring.indicator}
-                className="absolute inset-0 rounded-lg bg-surface-3 shadow-[inset_0_0_0_1px_var(--line-strong)]"
+                className="absolute inset-0 rounded-lg bg-surface-3"
               />
             )}
             <span
@@ -100,7 +101,7 @@ export default function Layout() {
     );
   };
 
-  const crumbs = breadcrumbs(location.pathname);
+  const crumbs = breadcrumbs(location.pathname).map((c, i, all) => (all[1]?.label === "apps" && i === 3 ? { ...c, label: envLabel(c.label) } : c));
 
   return (
     <div className="flex min-h-screen bg-canvas text-fg font-sans antialiased">
@@ -111,7 +112,7 @@ export default function Layout() {
         className={`sticky top-0 z-30 flex h-screen select-none flex-col bg-surface-0 p-3 transition-[width] duration-200 ${
           collapsed ? "w-[68px]" : "w-60"
         }`}
-        style={{ boxShadow: "inset -1px 0 0 var(--line)" }}
+       
       >
         <div className="mb-5 flex h-11 items-center justify-between px-1.5">
           <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-fg">
@@ -138,7 +139,7 @@ export default function Layout() {
           )}
         </nav>
 
-        <div className="flex items-center justify-between gap-1 px-1.5 pt-3" style={{ boxShadow: "0 -1px 0 var(--line)" }}>
+        <div className="flex items-center justify-between gap-1 px-1.5 pt-3">
           {!collapsed && (
             <div className="flex min-w-0 items-center gap-2">
               <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface-3 text-xs font-semibold  text-fg">
@@ -196,7 +197,7 @@ export default function Layout() {
 
           <button
             onClick={() => setPaletteOpen(true)}
-            className="flex h-9 w-72 cursor-pointer select-none items-center gap-2.5 rounded-[9px] bg-surface-1 px-3 text-[13px] text-zinc-500 shadow-[inset_0_0_0_1px_var(--line-strong)] transition-colors hover:text-fg"
+            className="flex h-9 w-72 cursor-pointer select-none items-center gap-2.5 rounded-[9px] bg-surface-1 px-3 text-[13px] text-zinc-500 transition-colors hover:text-fg"
             title="Command palette (⌘K)"
           >
             <Search className="size-3.5" strokeWidth={1.75} />

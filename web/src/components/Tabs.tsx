@@ -16,7 +16,7 @@ export function Tabs<T extends string>({
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="flex items-center gap-1 overflow-x-auto" style={{ boxShadow: "0 1px 0 var(--line)" }}>
+    <div role="tablist" aria-label={label} className="flex items-center gap-1 overflow-x-auto">
       {tabs.map((t) => {
         const active = t.id === value;
         return (

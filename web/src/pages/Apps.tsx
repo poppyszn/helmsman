@@ -13,6 +13,7 @@ import { Segmented } from "@/components/Segmented";
 import { Collapse } from "@/components/Collapse";
 import { motion } from "motion/react";
 import { spring, stagger } from "@/lib/motion";
+import { envLabel } from "@/lib/envname";
 import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
@@ -117,7 +118,7 @@ function FleetHealth({ apps }: { apps: App[] }) {
   if (total === 0) return null;
   const attention = envs.filter((x) => x.env.status === "down" || x.env.status === "degraded");
   return (
-    <section aria-label="Fleet health" className="grid gap-4 rounded-xl bg-surface-1 p-5 shadow-[inset_0_0_0_1px_var(--line)] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+    <section aria-label="Fleet health" className="grid gap-4 rounded-2xl bg-surface-1 p-6 shadow-[var(--shadow-raised)] lg:gr-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <div className="space-y-4">
         <div className="flex items-baseline gap-3">
           <AnimatedNumber value={counts.healthy} className="font-mono text-[40px] font-semibold leading-none tracking-tight" />
@@ -160,7 +161,7 @@ function FleetHealth({ apps }: { apps: App[] }) {
                 <Link to={`/apps/${app.id}/${env.env}`} className="group flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-surface-2">
                   <StatusDot status={env.status} />
                   <span className="text-[13px] font-medium">{app.name}</span>
-                  <span className="font-mono text-xs text-zinc-500">{env.env}</span>
+                  <span className="text-xs text-zinc-500">{envLabel(env.env)}</span>
                   <span className="ml-auto text-xs text-zinc-500">{STATUS_LABEL[env.status]}</span>
                   <ChevronRight className="size-4 text-zinc-600 transition-transform group-hover:translate-x-0.5 group-hover:text-zinc-300" strokeWidth={1.75} />
                 </Link>
@@ -213,7 +214,6 @@ function RepoGroups({ apps, openAll }: { apps: App[]; openAll: boolean }) {
           const pb = envs.some((e) => e.env === b && e.tier === "prod");
           return Number(pa) - Number(pb) || ENV_RANK(a) - ENV_RANK(b) || a.localeCompare(b);
         });
-        const isProdCol = (c: string) => envs.some((e) => e.env === c && e.tier === "prod");
         const summary = down > 0 ? `${down} down` : degraded > 0 ? `${degraded} degraded` : unknown > 0 ? `${unknown} unknown` : `all ${envs.length} healthy`;
         return (
           <motion.section
@@ -222,7 +222,7 @@ function RepoGroups({ apps, openAll }: { apps: App[]; openAll: boolean }) {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ ...spring.list, ...stagger(ri) }}
-            className="overflow-hidden rounded-xl bg-surface-1 shadow-[inset_0_0_0_1px_var(--line)]"
+            className="overflow-hidden rounded-2xl bg-surface-1 shadow-[var(--shadow-raised)]"
           >
             <h2>
               <button
@@ -248,14 +248,11 @@ function RepoGroups({ apps, openAll }: { apps: App[]; openAll: boolean }) {
             <Collapse open={open}>
               <table className="w-full border-separate border-spacing-0 text-left">
                 <thead>
-                  <tr className="bg-surface-2 text-xs font-medium text-zinc-500">
-                    <th scope="col" className="h-9 px-4 font-medium">App</th>
+                  <tr className="text-xs font-medium text-zinc-500">
+                    <th scope="col" className="h-10 px-4 font-medium">App</th>
                     {columns.map((c) => (
-                      <th key={c} scope="col" className="h-9 px-4 font-medium">
-                        <span className={`inline-flex items-center gap-1.5 ${isProdCol(c) ? "text-prod" : ""}`}>
-                          {isProdCol(c) && <span aria-hidden className="size-1.5 rotate-45 bg-prod" />}
-                          {c}
-                        </span>
+                      <th key={c} scope="col" className="h-10 px-4 font-medium">
+                        {envLabel(c)}
                       </th>
                     ))}
                     <th scope="col" className="h-9 w-10" />
@@ -411,7 +408,7 @@ export default function Apps() {
                 aria-label="Organization"
                 value={org}
                 onChange={(e) => chooseOrg(e.target.value)}
-                className="h-9 cursor-pointer rounded-[7px] bg-surface-2 px-3 text-[13px] text-fg shadow-[inset_0_0_0_1px_var(--line-strong)] focus:outline-none"
+                className="h-9 cursor-pointer rounded-[7px] bg-surface-2 px-3 text-[13px] text-fg focus:outline-none"
               >
                 <option value="" className="bg-canvas text-fg">All organizations</option>
                 {orgs.map((o) => (
