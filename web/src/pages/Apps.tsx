@@ -1,7 +1,7 @@
 import * as React from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, ChevronDown, ChevronRight, ExternalLink, Pencil, Plus, Search, Tag, Trash2, Wrench, X } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, ExternalLink, LayoutGrid, Pencil, Plus, Rows3, Search, Star, Tag, Trash2, Wrench, X } from "lucide-react";
 import { api, ApiError, useMe, type App, type CustomApp, type Status } from "@/lib/api";
 import { worstStatus } from "@/lib/appstatus";
 import { menuKeyDown, useDismiss, useFocusItem } from "@/lib/useDismiss";
@@ -118,7 +118,7 @@ function FleetHealth({ apps }: { apps: App[] }) {
   if (total === 0) return null;
   const attention = envs.filter((x) => x.env.status === "down" || x.env.status === "degraded");
   return (
-    <section aria-label="Fleet health" className="grid gap-4 rounded-2xl bg-surface-1 p-6 shadow-[var(--shadow-raised)] lg:gr-[minmax(0,1.3fr)_minmax(0,1fr)]">
+    <section aria-label="Fleet health" className="grid gap-4 rounded-2xl bg-surface-1 p-6 shadow-[var(--shadow-raised)] lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <div className="space-y-4">
         <div className="flex items-baseline gap-3">
           <AnimatedNumber value={counts.healthy} className="font-mono text-[40px] font-semibold leading-none tracking-tight" />
@@ -180,8 +180,140 @@ const ENV_RANK = (e: string) => {
   return i === -1 ? 50 : i;
 };
 
+
+const PINS_KEY = "helmsman.apps.pins";
+const VIEW_KEY = "helmsman.apps.view";
+const readPins = (): string[] => {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(PINS_KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+};
+
+/** Pinned apps, kept on this browser: the ones you open every day sit at the top. */
+function usePins(): [string[], (id: string) => void] {
+  const [pins, setPins] = React.useState<string[]>(readPins);
+  const toggle = React.useCallback((id: string) => {
+    setPins((cur) => {
+      const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
+      try {
+        localStorage.setItem(PINS_KEY, JSON.stringify(next));
+      } catch {
+        /* a private window: the pin just is not remembered */
+      }
+      return next;
+    });
+  }, []);
+  return [pins, toggle];
+}
+
+function PinButton({ pinned, name, onToggle, className = "" }: { pinned: boolean; name: string; onToggle: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pinned}
+      aria-label={pinned ? `Unpin ${name}` : `Pin ${name}`}
+      title={pinned ? "Unpin" : "Pin to the top"}
+      onClick={onToggle}
+      className={`grid size-7 shrink-0 cursor-pointer place-items-center rounded-md transition-colors hover:bg-surface-3 ${pinned ? "text-accent" : "text-zinc-600 hover:text-fg"} ${className}`}
+    >
+      <Star className="size-4" strokeWidth={1.75} fill={pinned ? "currentColor" : "none"} />
+    </button>
+  );
+}
+
+/** One card per app: the name, the repository and every environment with its state, a click away. */
+function AppCard({ app, pinned, onPin, index }: { app: App; pinned: boolean; onPin: () => void; index: number }) {
+  const status = worstStatus(app.environments);
+  const envs = [...app.environments].sort((a, b) => Number(a.tier === "prod") - Number(b.tier === "prod") || ENV_RANK(a.env) - ENV_RANK(b.env));
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ ...spring.list, ...stagger(index) }}
+      className="group/card relative flex flex-col gap-4 rounded-2xl bg-surface-1 p-5 shadow-[var(--shadow-raised)] transition-colors hover:bg-surface-2"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <Link to={`/apps/${app.id}`} className="block truncate text-[15px] font-semibold after:absolute after:inset-0 after:rounded-2xl after:content-['']">
+            {app.name}
+          </Link>
+          <p className="mt-0.5 truncate font-mono text-xs text-zinc-500">{app.repo}</p>
+        </div>
+        <div className="relative z-10 flex items-center gap-1">
+          <StatusDot status={status} />
+          <PinButton pinned={pinned} name={app.name} onToggle={onPin} />
+        </div>
+      </div>
+      <ul className="relative z-10 flex flex-wrap gap-2">
+        {envs.map((e) => (
+          <li key={e.env}>
+            <Link
+              to={`/apps/${app.id}/${e.env}`}
+              title={`${envLabel(e.env)}: ${STATUS_LABEL[e.status]}`}
+              className="inline-flex items-center gap-2 rounded-lg bg-surface-3 px-2.5 py-1.5 text-[13px] transition-colors hover:text-fg"
+            >
+              <StatusDot status={e.status} />
+              {envLabel(e.env)}
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {app.tags.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {app.tags.map((t) => (
+            <span key={t} className="rounded-[5px] bg-surface-3 px-1.5 py-0.5 font-mono text-xs text-zinc-400">
+              {t}
+            </span>
+          ))}
+        </div>
+      )}
+    </motion.article>
+  );
+}
+
+function AppCards({ apps, pins, onPin }: { apps: App[]; pins: string[]; onPin: (id: string) => void }) {
+  const sorted = [...apps].sort((a, b) => a.name.localeCompare(b.name));
+  return (
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {sorted.map((app, i) => (
+        <AppCard key={app.id} app={app} pinned={pins.includes(app.id)} onPin={() => onPin(app.id)} index={i} />
+      ))}
+    </div>
+  );
+}
+
+/** The pinned apps as a row of compact tiles above everything else. */
+function PinnedStrip({ apps, pins, onPin }: { apps: App[]; pins: string[]; onPin: (id: string) => void }) {
+  const list = pins.map((id) => apps.find((a) => a.id === id)).filter((a): a is App => !!a);
+  if (list.length === 0) return null;
+  return (
+    <section aria-label="Pinned apps" className="space-y-3">
+      <h2 className="flex items-center gap-2 text-xs font-medium text-zinc-500">
+        <Star className="size-3.5" strokeWidth={1.75} /> Pinned
+      </h2>
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {list.map((app) => {
+          const status = worstStatus(app.environments);
+          return (
+            <div key={app.id} className="group/pin relative flex items-center gap-3 rounded-xl bg-surface-1 py-3 pl-4 pr-2 shadow-[var(--shadow-raised)] transition-colors hover:bg-surface-2">
+              <StatusDot status={status} />
+              <Link to={`/apps/${app.id}`} className="min-w-0 flex-1 truncate text-sm font-semibold after:absolute after:inset-0 after:rounded-xl after:content-['']">
+                {app.name}
+              </Link>
+              <PinButton pinned name={app.name} onToggle={() => onPin(app.id)} className="relative z-10" />
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 /** Apps grouped by repository: one table per repo with its environments as columns, so you read across an app or down an environment. */
-function RepoGroups({ apps, openAll }: { apps: App[]; openAll: boolean }) {
+function RepoGroups({ apps, openAll, pins, onPin }: { apps: App[]; openAll: boolean; pins: string[]; onPin: (id: string) => void }) {
   const [collapsed, setCollapsed] = React.useState<string[]>(readCollapsed);
   const toggle = (repo: string) =>
     setCollapsed((cur) => {
@@ -255,7 +387,7 @@ function RepoGroups({ apps, openAll }: { apps: App[]; openAll: boolean }) {
                         {envLabel(c)}
                       </th>
                     ))}
-                    <th scope="col" className="h-9 w-10" />
+                    <th scope="col" className="h-9 w-20" />
                   </tr>
                 </thead>
                 <tbody>
@@ -296,7 +428,8 @@ function RepoGroups({ apps, openAll }: { apps: App[]; openAll: boolean }) {
                           </td>
                         );
                       })}
-                      <td className="px-2 text-right">
+                      <td className="whitespace-nowrap px-2 text-right">
+                        <PinButton pinned={pins.includes(app.id)} name={app.name} onToggle={() => onPin(app.id)} className={pins.includes(app.id) ? "" : "opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100"} />
                         <Link to={`/apps/${app.id}`} aria-label={`Open ${app.name}`} className="inline-grid size-8 place-items-center rounded-md text-zinc-600 transition-colors group-hover/row:text-zinc-300">
                           <ChevronRight className="size-4 transition-transform group-hover/row:translate-x-0.5" strokeWidth={1.75} />
                         </Link>
@@ -317,6 +450,22 @@ export default function Apps() {
   const { data: me } = useMe();
   const [params, setParams] = useSearchParams();
   const [filter, setFilter] = React.useState("");
+  const [pins, togglePin] = usePins();
+  const [view, setViewState] = React.useState<"repo" | "cards">(() => {
+    try {
+      return localStorage.getItem(VIEW_KEY) === "cards" ? "cards" : "repo";
+    } catch {
+      return "repo";
+    }
+  });
+  const setView = (v: "repo" | "cards") => {
+    setViewState(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      /* not remembered */
+    }
+  };
   const tierFilter = (params.get("tier") ?? "all") as "all" | "prod" | "nonprod";
   const tags = params.getAll("tag");
 
@@ -397,10 +546,17 @@ export default function Apps() {
   return (
     <div className="space-y-6">
       {/* Header & Filter Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">Apps</h1>
+      <div className="space-y-5">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Apps</h1>
+          <p className="mt-1 text-[13px] text-zinc-500">Everything running across your environments, in one place.</p>
+        </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <div className="relative min-w-60 flex-1">
+            <Search className="absolute left-3 top-3 size-3.5 text-zinc-500" strokeWidth={1.75} />
+            <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search apps or repos..." className="h-9 pl-8" />
+          </div>
           {orgs.length > 1 && (
             <label className="flex items-center gap-2 text-[13px] text-zinc-400">
               Organization
@@ -419,11 +575,17 @@ export default function Apps() {
               </select>
             </label>
           )}
-          <div className="relative w-60">
-            <Search className="absolute left-3 top-3 size-3.5 text-zinc-500" strokeWidth={1.75} />
-            <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search apps or repos..." className="h-9 pl-8" />
-          </div>
 
+          <Segmented
+            id="view"
+            label="View"
+            value={view}
+            onChange={setView}
+            options={[
+              { value: "repo", label: <><Rows3 className="size-3.5" strokeWidth={1.75} /> By repo</> },
+              { value: "cards", label: <><LayoutGrid className="size-3.5" strokeWidth={1.75} /> Cards</> },
+            ]}
+          />
           <Segmented
             id="tier"
             label="Environment tier"
@@ -444,10 +606,14 @@ export default function Apps() {
         <TagFilter tagList={tagList} selected={tags} counts={counts} ownTags={ownTags} onToggle={toggleTag} onClear={() => update((p) => p.delete("tag"))} />
       )}
 
+      {!filter && tags.length === 0 && tierFilter === "all" && <PinnedStrip apps={inOrg} pins={pins} onPin={togglePin} />}
+
       {filteredApps.length === 0 ? (
         <div className="py-16 text-center text-sm text-zinc-500 font-mono">{filter || tags.length || org ? "no matching apps" : "no apps declared in catalog"}</div>
+      ) : view === "cards" ? (
+        <AppCards apps={filteredApps} pins={pins} onPin={togglePin} />
       ) : (
-        <RepoGroups apps={filteredApps} openAll={!!filter || tags.length > 0 || tierFilter !== "all"} />
+        <RepoGroups apps={filteredApps} openAll={!!filter || tags.length > 0 || tierFilter !== "all"} pins={pins} onPin={togglePin} />
       )}
 
       <Tools tools={shownTools} total={tools.data?.length ?? 0} admin={!!me?.can.admin} />
