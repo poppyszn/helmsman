@@ -6,6 +6,7 @@ import {
   ExternalLink,
   Copy,
   Check,
+  Globe,
 } from "lucide-react";
 import { api, formatTime, useMe, type App, type Env, type EnvStatus } from "@/lib/api";
 import { Card } from "@/components/ui/card";
@@ -96,17 +97,6 @@ export default function AppDetail() {
         </p>
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
           <AppTitle current={data} apps={all.data ?? []} env={env.env} tab={tabParam} />
-          {env.url && (
-            <a
-              href={env.url}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center gap-1.5 font-mono text-[13px] text-zinc-400 transition-colors hover:text-fg"
-            >
-              <span>{env.url.replace(/^https?:\/\//, "")}</span>
-              <ExternalLink className="size-3.5" strokeWidth={1.5} />
-            </a>
-          )}
         </div>
       </div>
 
@@ -312,6 +302,7 @@ function EnvInspector({ switcher, app, repo, tags, env, tab: activeTab, onTab: s
       </div>
 
       <aside aria-label="Environment details" className="space-y-4 xl:sticky xl:top-4 xl:self-start">
+        {env.url && <SiteCard url={env.url} />}
         <div className="space-y-5 rounded-2xl bg-surface-1 p-5 shadow-[var(--shadow-raised)]">
           <Detail label="Health probe">
             {lastProbe ? (
@@ -420,6 +411,38 @@ function EnvInspector({ switcher, app, repo, tags, env, tab: activeTab, onTab: s
         onCancel={() => setConfirm(false)}
       />
     </div>
+  );
+}
+
+/** The address of the running app: its own icon when the site has one, the host, and a link out. */
+function SiteCard({ url }: { url: string }) {
+  const [broken, setBroken] = useState(false);
+  let origin = "";
+  try {
+    origin = new URL(url).origin;
+  } catch {
+    /* an address that does not parse gets the plain icon */
+  }
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noreferrer"
+      className="group flex items-center gap-3 rounded-2xl bg-surface-1 p-4 shadow-[var(--shadow-raised)] transition-colors hover:bg-surface-2"
+    >
+      <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface-3">
+        {origin && !broken ? (
+          <img src={`${origin}/favicon.ico`} alt="" width={20} height={20} onError={() => setBroken(true)} className="size-5 object-contain" />
+        ) : (
+          <Globe className="size-5 text-zinc-500" strokeWidth={1.5} />
+        )}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-xs font-medium text-zinc-500">Live URL</span>
+        <span className="block truncate font-mono text-[13px] text-fg">{url.replace(/^https?:\/\//, "")}</span>
+      </span>
+      <ExternalLink className="size-4 shrink-0 text-zinc-500 transition-colors group-hover:text-fg" strokeWidth={1.75} />
+    </a>
   );
 }
 

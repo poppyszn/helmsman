@@ -49,6 +49,16 @@ const pageKey = (path: string) => {
 /** Workspace destinations sit on top; everything an admin manages sits under its own label. */
 const WORKSPACE = new Set(["nav-apps", "nav-approvals"]);
 
+/** The GitHub profile picture, or the first letter of the login when there is none or it does not load. */
+function Avatar({ login, src }: { login: string; src: string | null }) {
+  const [broken, setBroken] = React.useState(false);
+  return src && !broken ? (
+    <img src={src} alt="" width={24} height={24} onError={() => setBroken(true)} className="size-6 shrink-0 rounded-full bg-surface-3 object-cover" />
+  ) : (
+    <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface-3 text-xs font-semibold text-fg">{login.slice(0, 1).toUpperCase()}</span>
+  );
+}
+
 export default function Layout() {
   const { data: me } = useMe();
   const qc = useQueryClient();
@@ -143,9 +153,7 @@ export default function Layout() {
         <div className="flex items-center justify-between gap-1 px-1.5 pt-3">
           {!collapsed && (
             <div className="flex min-w-0 items-center gap-2">
-              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface-3 text-xs font-semibold  text-fg">
-                {me.user.login.slice(0, 1).toUpperCase()}
-              </span>
+              <Avatar login={me.user.login} src={me.user.avatar_url} />
               <span className="truncate text-[13px] font-medium text-fg">{me.user.login}</span>
             </div>
           )}
