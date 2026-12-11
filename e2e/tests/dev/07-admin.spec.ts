@@ -13,11 +13,12 @@ test("access shows the role bindings, including the team binding", async ({ page
   await page.goto("/admin/bindings");
   await expect(page.getByRole("heading", { name: "Access & Roles" })).toBeVisible();
   await expect(page.getByRole("row").filter({ hasText: "acme-org/leads" }).first()).toContainText("approver");
+  await page.getByRole("button", { name: "Add access" }).click();
   // Choosing an app narrows the environment options to that app's catalog environments.
   await page.getByLabel("App", { exact: true }).selectOption("static-demo");
   await expect(page.getByLabel("Environment", { exact: true }).locator("option")).toHaveText([
-    "* (all non-prod)",
-    "** (all, including prod)",
+    "All non-prod",
+    "All, including prod",
     "staging",
   ]);
 });
@@ -32,8 +33,8 @@ test("the catalog page reloads the catalog", async ({ page }) => {
 
 test("the agents page shows the dev agent online with no alert", async ({ page }) => {
   await page.goto("/admin/agents");
-  await expect(page.getByRole("heading", { name: "Host Agents" })).toBeVisible();
-  const row = page.getByRole("row").filter({ hasText: "dev-agent" });
+  await expect(page.getByRole("heading", { name: "Host agents" })).toBeVisible();
+  const row = page.getByRole("article").filter({ hasText: "dev-agent" });
   await expect(row).toContainText("online");
   await expect(row.getByRole("alert")).toHaveCount(0);
 });
@@ -50,16 +51,16 @@ test("a new agent gets a one-time join token, and can be revoked", async ({ page
   await expect(page.getByText("idp-agent:")).toBeVisible();
   await expect(page.getByText(/IDP_JOIN_TOKEN=[A-Za-z0-9_-]{30,}/)).toBeVisible();
   await expect(page.getByText(/idp_url: wss?:\/\/.*\/agent\/ws/)).toBeVisible();
-  const row = page.getByRole("row").filter({ hasText: id });
+  const row = page.getByRole("article").filter({ hasText: id });
   await expect(row).toBeVisible();
   await row.getByRole("button", { name: /revoke/i }).click();
   await page.getByRole("dialog").getByRole("button", { name: /revoke/i }).click();
-  await expect(page.getByRole("row").filter({ hasText: id })).toContainText(/revoked/i);
+  await expect(page.getByRole("article").filter({ hasText: id })).toContainText(/revoked/i);
 });
 
 test("an agent lists what runs on its host and drafts the files to add a service", async ({ page }) => {
   await page.goto("/admin/agents");
-  await page.getByRole("row").filter({ hasText: "dev-agent" }).getByRole("button", { name: "Containers" }).click();
+  await page.getByRole("article").filter({ hasText: "dev-agent" }).getByRole("button", { name: "Containers" }).click();
   const panel = page.getByLabel("Containers on dev-agent");
   // demo-app is exposed and in the catalog. Another service of the dev stack is only discovered.
   const demo = panel.getByRole("listitem").filter({ hasText: "helmsman-dev/demo-app" }).first();
@@ -86,10 +87,14 @@ test("the GitHub page shows the repository as installed with actions enabled", a
 
 test("the audit log records sign-ins with who, what and when", async ({ page }) => {
   await page.goto("/admin/audit");
-  await expect(page.getByRole("heading", { name: "Audit Log" })).toBeVisible();
-  const login = page.getByRole("row").filter({ hasText: "auth.login" }).first();
-  await expect(login).toContainText("ok");
-  await expect(page.getByRole("columnheader", { name: /Timestamp/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Audit log" })).toBeVisible();
+  const login = page.getByRole("listitem").filter({ hasText: "alice auth.login" }).first();
+  await expect(login).toBeVisible();
+  // Opening an entry shows its result, who did it and when.
+  await login.getByRole("button").click();
+  const details = page.getByRole("complementary", { name: "Entry details" });
+  await expect(details).toContainText("Succeeded");
+  await expect(details).toContainText("alice");
 });
 
 test("the command palette opens from the keyboard and jumps to an app", async ({ page }) => {

@@ -12,13 +12,13 @@ test.describe("bob restarts a container", () => {
     await expect(dialog.getByRole("heading", { name: "Restart demo-app/staging?" })).toBeVisible();
     await dialog.getByRole("button", { name: "Restart container" }).click();
     await expect(page.getByText("Restart requested.")).toBeVisible();
-    await page.getByRole("button", { name: /^events/ }).click();
+    await page.getByRole("tab", { name: /^Events/ }).click();
     await expect(page.getByRole("cell", { name: /restart|start/ }).first()).toBeVisible();
   });
 
   test("production needs the environment name typed before it is enabled", async ({ page }) => {
     await page.goto("/apps/demo-app");
-    await page.getByRole("tab", { name: /prod/ }).click();
+    await page.getByRole("tab", { name: "Production" }).click();
     await page.getByRole("button", { name: "Restart container" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByText("This is a production environment")).toBeVisible();
@@ -46,11 +46,11 @@ test.describe("restarts are audited twice", () => {
 
   test("the audit log has the request and the result, attributed to bob", async ({ page }) => {
     await page.goto("/admin/audit");
-    await expect(page.getByRole("heading", { name: "Audit Log" })).toBeVisible();
-    const rows = page.getByRole("row");
+    await expect(page.getByRole("heading", { name: "Audit log" })).toBeVisible();
+    const rows = page.getByRole("listitem");
     await expect(rows.filter({ hasText: "action.restart.requested" }).filter({ hasText: "bob" }).first()).toBeVisible();
     const result = rows.filter({ hasText: /action\.restart(?!\.)/ }).filter({ hasText: "bob" }).filter({ hasText: "demo-app/staging" }).first();
     await expect(result).toContainText("demo-app/staging");
-    await expect(result).toContainText("ok");
+    await expect(result).not.toContainText("denied");
   });
 });

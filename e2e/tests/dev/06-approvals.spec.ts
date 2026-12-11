@@ -18,7 +18,7 @@ const runAt = (page: Page, id: string): Run => {
 
 async function openProdRuns(page: Page) {
   await page.goto("/apps/demo-app");
-  await page.getByRole("tab", { name: /prod/ }).click();
+  await page.getByRole("tab", { name: "Production" }).click();
   await page.getByRole("tab", { name: "Runs", exact: true }).click();
   await expect(page.getByRole("button", { name: "Run migrations" })).toBeEnabled();
 }
@@ -85,7 +85,7 @@ test("the audit log has every step of that production run", async ({ browser }) 
   expect(mine.find((r) => r.action === "action.run.requested")?.actor_id).toBe("bob");
   expect(mine.find((r) => r.action === "action.run.approved")?.actor_id).toBe("erin");
   await alice.page.goto("/admin/audit");
-  await expect(alice.page.getByRole("row").filter({ hasText: "action.run.approved" }).filter({ hasText: "erin" }).first()).toBeVisible();
+  await expect(alice.page.getByRole("listitem").filter({ hasText: "action.run.approved" }).filter({ hasText: "erin" }).first()).toBeVisible();
   await alice.ctx.close();
 });
 

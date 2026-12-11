@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useMe } from "@/lib/api";
 import Layout from "@/components/Layout";
+import SettingsHome from "@/pages/admin/SettingsHome";
 import SettingsLayout from "@/components/SettingsLayout";
 import Login from "@/pages/Login";
 import Apps from "@/pages/Apps";
@@ -45,7 +46,7 @@ export default function App() {
           <Route path="notifications" element={<Notifications />} />
           <Route path="doctor" element={<Doctor />} />
           <Route path="audit" element={<Audit />} />
-          <Route index element={<Navigate to="users" replace />} />
+          <Route index element={<SettingsHome />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

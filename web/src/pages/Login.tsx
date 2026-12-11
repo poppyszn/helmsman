@@ -121,7 +121,7 @@ export default function Login() {
           <Button asChild size="lg" className="h-10 w-full bg-fg text-canvas shadow-sm hover:brightness-95">
             <a href="/auth/github/login" className="flex items-center justify-center gap-2.5">
               <GithubIcon className="size-4" />
-              <span>Continue with GitHub</span>
+              <span>Sign in with GitHub</span>
             </a>
           </Button>
           <p className="text-xs leading-relaxed text-zinc-500">Access is granted per team by an admin. The first time you sign in, you are added to the access requests.</p>

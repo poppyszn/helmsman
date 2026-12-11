@@ -430,7 +430,7 @@ function RepoGroups({ apps, openAll, pins, onPin }: { apps: App[]; openAll: bool
                       })}
                       <td className="whitespace-nowrap px-2 text-right">
                         <PinButton pinned={pins.includes(app.id)} name={app.name} onToggle={() => onPin(app.id)} className={pins.includes(app.id) ? "" : "opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100"} />
-                        <Link to={`/apps/${app.id}`} aria-label={`Open ${app.name}`} className="inline-grid size-8 place-items-center rounded-md text-zinc-600 transition-colors group-hover/row:text-zinc-300">
+                        <Link to={`/apps/${app.id}`} aria-hidden tabIndex={-1} className="inline-grid size-8 place-items-center rounded-md text-zinc-600 transition-colors group-hover/row:text-zinc-300">
                           <ChevronRight className="size-4 transition-transform group-hover/row:translate-x-0.5" strokeWidth={1.75} />
                         </Link>
                       </td>

@@ -4,10 +4,9 @@ import { Check, Copy } from "lucide-react";
 import { api, formatTime, useMe, type Agent, type AgentInstall } from "@/lib/api";
 import { AgentContainers } from "@/pages/admin/AgentContainers";
 import { CopyBlock } from "@/components/CopyBlock";
-import { Table, Td, Th, Tr } from "@/components/ui/table";
+import { LiveDot } from "@/components/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
@@ -75,9 +74,8 @@ export default function Agents() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">
-          Host Agents
-        </h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Host agents</h1>
+        <p className="mt-1 text-[13px] text-zinc-500">One small agent per server reports containers and runs restarts. It only dials out; nothing connects in.</p>
       </div>
 
       {/* Register New Agent Card */}
@@ -161,73 +159,54 @@ export default function Agents() {
         </Card>
       )}
 
-      {/* Agents Table */}
-      <Table>
-        <thead>
-          <Tr>
-            <Th>Agent</Th>
-            <Th>Status</Th>
-            <Th>Hostname</Th>
-            <Th>Version</Th>
-            <Th>Last Seen</Th>
-            <Th className="text-right">Actions</Th>
-          </Tr>
-        </thead>
-        <tbody>
-          {agents.data?.map((a) => (
-            <Tr key={a.id}>
-              <Td>
-                <div className="font-mono text-sm font-semibold text-fg">
-                  {a.id}
+      {/* One card per host */}
+      <div className="grid gap-4 md:grid-cols-2">
+        {agents.data?.map((a) => {
+          const state = a.revoked_at ? "revoked" : a.online ? "online" : a.joined ? "offline" : a.join_pending ? "pending" : "expired";
+          return (
+            <article key={a.id} className="space-y-4 rounded-2xl bg-surface-1 p-5 shadow-[var(--shadow-raised)]">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="truncate text-[15px] font-semibold">{a.name}</h2>
+                  <p className="truncate font-mono text-xs text-zinc-500">{a.id}</p>
                 </div>
-                <div className="text-xs text-zinc-400">{a.name}</div>
-                {a.alert && (
-                  <div
-                    role="alert"
-                    className="mt-1.5 flex items-center gap-2 text-xs text-rose-400 font-mono"
-                  >
-                    <span>{a.alert}</span>
-                    <button
-                      className="underline text-xs text-rose-300 hover:text-fg"
-                      onClick={() => ack.mutate(a.id)}
-                    >
-                      Dismiss
-                    </button>
-                  </div>
-                )}
-              </Td>
-              <Td>
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {a.revoked_at ? (
-                    <Badge tone="bad">revoked</Badge>
-                  ) : a.online ? (
-                    <Badge tone="ok">online</Badge>
-                  ) : a.joined ? (
-                    <Badge tone="default">offline</Badge>
-                  ) : (
-                    <Badge tone="warn">
-                      {a.join_pending ? "pending" : "expired"}
-                    </Badge>
-                  )}
-                  {a.docker_ok === false && <Badge tone="warn">docker down</Badge>}
+                <span className="inline-flex shrink-0 items-center gap-2 text-[13px]">
+                  {a.online ? <LiveDot /> : <span aria-hidden className={`size-2 rounded-full ${state === "revoked" ? "bg-down" : state === "offline" ? "bg-zinc-600" : "bg-degraded"}`} />}
+                  <span className={state === "online" ? "text-healthy" : state === "revoked" ? "text-down" : "text-zinc-400"}>{state}</span>
+                </span>
+              </div>
+
+              {a.alert && (
+                <div role="alert" className="flex items-center justify-between gap-3 rounded-xl bg-down/10 px-3 py-2 text-xs text-down">
+                  <span>{a.alert}</span>
+                  <button className="shrink-0 underline" onClick={() => ack.mutate(a.id)}>
+                    Dismiss
+                  </button>
                 </div>
-              </Td>
-              <Td className="font-mono text-xs text-zinc-300">{a.hostname || "-"}</Td>
-              <Td className="font-mono text-xs text-zinc-300">
-                {a.version ? `v${a.version}` : "-"}
-                {a.outdated && <Badge tone="warn" className="ml-1.5">outdated</Badge>}
-              </Td>
-              <Td className="font-mono text-xs text-zinc-400">
-                {formatTime(a.last_seen_at, tz)}
-              </Td>
-              <Td className="text-right space-x-2 whitespace-nowrap">
+              )}
+
+              <dl className="grid grid-cols-3 gap-3 text-[13px]">
+                <div className="min-w-0">
+                  <dt className="text-xs font-medium text-zinc-500">Host</dt>
+                  <dd className="truncate font-mono text-xs">{a.hostname || "-"}</dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="text-xs font-medium text-zinc-500">Version</dt>
+                  <dd className="font-mono text-xs">
+                    {a.version ? `v${a.version}` : "-"}
+                    {a.outdated && <span className="ml-1.5 text-degraded">outdated</span>}
+                  </dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="text-xs font-medium text-zinc-500">Docker</dt>
+                  <dd className={`text-xs ${a.docker_ok === false ? "text-degraded" : ""}`}>{a.docker_ok === null ? "-" : a.docker_ok ? "reachable" : "down"}</dd>
+                </div>
+              </dl>
+              <p className="text-xs text-zinc-500">Last seen {formatTime(a.last_seen_at, tz)}</p>
+
+              <div className="flex flex-wrap gap-2">
                 {!a.joined && !a.revoked_at && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => reissue.mutate(a.id)}
-                    disabled={reissue.isPending}
-                  >
+                  <Button size="sm" variant="outline" onClick={() => reissue.mutate(a.id)} disabled={reissue.isPending}>
                     New token
                   </Button>
                 )}
@@ -237,19 +216,16 @@ export default function Agents() {
                   </Button>
                 )}
                 {!a.revoked_at && (
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => setRevoke(a)}
-                  >
+                  <Button size="sm" variant="ghost" className="ml-auto text-down hover:text-down" onClick={() => setRevoke(a)}>
                     Revoke
                   </Button>
                 )}
-              </Td>
-            </Tr>
-          ))}
-        </tbody>
-      </Table>
+              </div>
+            </article>
+          );
+        })}
+        {agents.data?.length === 0 && <p className="rounded-2xl bg-surface-1 p-8 text-center text-sm text-zinc-500 md:col-span-2">No agents yet. Register the first host above.</p>}
+      </div>
 
       {hostOf && <AgentContainers agentId={hostOf} />}
 

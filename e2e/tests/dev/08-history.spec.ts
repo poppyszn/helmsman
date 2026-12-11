@@ -47,7 +47,7 @@ test.beforeAll(async ({ playwright, baseURL }) => {
 });
 
 async function openHistory(page: Page) {
-  await page.goto("/apps/static-demo");
+  await page.goto("/apps/static-demo/staging/logs");
   await page.getByRole("radio", { name: "History", exact: true }).click();
   await expect(page.getByRole("region", { name: "Log history" })).toBeVisible();
 }
@@ -157,7 +157,7 @@ test("the time range and the empty state", async ({ page }) => {
 });
 
 test("the live tail can hide nginx access lines too", async ({ page, request }) => {
-  await page.goto("/apps/static-demo");
+  await page.goto("/apps/static-demo/staging/logs");
   const logs = page.getByRole("region", { name: "Logs" });
   await logs.getByRole("button", { name: "tail logs" }).click();
   await expect(logs.getByRole("button", { name: "stop" })).toBeVisible();

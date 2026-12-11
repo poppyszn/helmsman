@@ -36,6 +36,7 @@ function breadcrumbs(pathname: string): Crumb[] {
       ...rest.map((p, i) => (i < rest.length - 1 ? { label: p, to: `${app}/${rest.slice(0, i + 1).join("/")}` } : { label: p })),
     ];
   }
+  if (parts[0] === "admin" && parts.length === 1) return [home, { label: "settings" }];
   if (parts[0] === "admin" && parts.length >= 2) return [home, { label: "settings", to: "/admin" }, { label: NAV_ITEMS.find((n) => n.to === pathname)?.title ?? parts.slice(1).join(" / ") }];
   return [home, ...parts.map((p, i) => ({ label: p, ...(i < parts.length - 1 ? { to: "/" + parts.slice(0, i + 1).join("/") } : {}) }))];
 }
@@ -82,7 +83,7 @@ export default function Layout() {
   const workspace = items.filter((i) => WORKSPACE.has(i.id));
   const admin = items.filter((i) => !WORKSPACE.has(i.id));
   // All admin pages live under one Settings entry; it opens the first page the person may reach.
-  const settings = admin.length > 0 ? { id: "nav-settings", to: admin[0].to, title: "Settings", icon: Settings, end: false } : null;
+  const settings = admin.length > 0 ? { id: "nav-settings", to: "/admin", title: "Settings", icon: Settings, end: false } : null;
 
   const renderItem = (item: { id: string; to: string; title: string; icon: (typeof items)[number]["icon"]; end?: boolean }) => {
     const Icon = item.icon;

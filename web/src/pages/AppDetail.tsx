@@ -25,11 +25,12 @@ import { LogViewer } from "@/components/LogViewer";
 import { LogHistory } from "@/components/LogHistory";
 import { RunsPanel } from "@/components/RunsPanel";
 import { DeploymentsPanel } from "@/components/DeploymentsPanel";
+import { OverviewPanel } from "@/components/OverviewPanel";
 import { TimelinePanel } from "@/components/TimelinePanel";
 import { AppTitle } from "@/components/AppTitle";
 
-type Tab = "logs" | "timeline" | "events" | "runs" | "deployments";
-const TABS: Tab[] = ["logs", "timeline", "events", "runs", "deployments"];
+type Tab = "overview" | "logs" | "timeline" | "events" | "runs" | "deployments";
+const TABS: Tab[] = ["overview", "logs", "timeline", "events", "runs", "deployments"];
 
 const reasonText: Record<string, string> = {
   agent_offline: "The host agent on this server is offline.",
@@ -76,7 +77,7 @@ export default function AppDetail() {
   }
 
   const env = data.environments.find((e) => e.env === envParam) ?? data.environments[0];
-  const tab = TABS.find((t) => t === tabParam) ?? "logs";
+  const tab = TABS.find((t) => t === tabParam) ?? "overview";
   // An address with an unknown environment or tab is corrected to the nearest real one.
   if ((envParam && env.env !== envParam) || (tabParam && tab !== tabParam)) {
     return <Navigate replace to={envParam && env.env === envParam && tabParam ? `/apps/${data.id}/${env.env}` : `/apps/${data.id}`} />;
@@ -123,12 +124,12 @@ export default function AppDetail() {
           );
         })}
       </div>
-        } app={data.id} repo={data.repo} tags={data.tags} env={env} tab={tab} onTab={(t) => navigate(`/apps/${data.id}/${env.env}/${t}`)} />
+        } data={data} app={data.id} repo={data.repo} tags={data.tags} env={env} tab={tab} onTab={(t) => navigate(`/apps/${data.id}/${env.env}/${t}`)} />
     </div>
   );
 }
 
-function EnvInspector({ switcher, app, repo, tags, env, tab: activeTab, onTab: setActiveTab }: { switcher: ReactNode; app: string; repo: string; tags: string[]; env: Env; tab: Tab; onTab: (t: Tab) => void }) {
+function EnvInspector({ switcher, data, app, repo, tags, env, tab: activeTab, onTab: setActiveTab }: { switcher: ReactNode; data: App; app: string; repo: string; tags: string[]; env: Env; tab: Tab; onTab: (t: Tab) => void }) {
   const { data: me } = useMe();
   const tz = me?.display_tz ?? "UTC";
   const qc = useQueryClient();
@@ -182,6 +183,7 @@ function EnvInspector({ switcher, app, repo, tags, env, tab: activeTab, onTab: s
   };
 
   const tabs: { id: Tab; label: string }[] = [
+    { id: "overview", label: "Overview" },
     { id: "logs", label: "Logs" },
     { id: "timeline", label: "Timeline" },
     { id: "events", label: `Events (${s.events.length})` },
@@ -232,7 +234,9 @@ function EnvInspector({ switcher, app, repo, tags, env, tab: activeTab, onTab: s
         <Tabs id="env-tabs" label="Environment views" value={activeTab} tabs={tabs} onChange={setActiveTab} />
 
         <div key={`${env.env}:${activeTab}`} className="animate-fade-in">
-        {activeTab === "timeline" ? (
+        {activeTab === "overview" ? (
+          <OverviewPanel app={data} env={env.env} tz={tz} />
+        ) : activeTab === "timeline" ? (
           <TimelinePanel app={app} env={env.env} tz={tz} />
         ) : activeTab === "runs" ? (
           <RunsPanel app={app} env={env.env} tier={env.tier} tz={tz} />
@@ -364,7 +368,7 @@ function EnvInspector({ switcher, app, repo, tags, env, tab: activeTab, onTab: s
 
         <div className="space-y-4 rounded-2xl bg-surface-1 p-5 shadow-[var(--shadow-raised)]">
           <Detail label="Links">
-            <ul className="space-y-1.5">
+            <ul aria-label="Quick links" className="space-y-1.5">
               {[{ name: "Repository", url: `https://github.com/${repo}` }, ...(env.links ?? [])].map((l) => (
                 <li key={`${l.name}-${l.url}`}>
                   <a href={l.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-[13px] text-zinc-300 transition-colors hover:text-fg">

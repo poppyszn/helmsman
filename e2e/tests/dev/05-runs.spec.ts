@@ -25,7 +25,7 @@ function runAt(page: Page, id: string): Run {
 
 async function openRuns(page: Page, env: "staging" | "prod" = "staging") {
   await page.goto("/apps/demo-app");
-  if (env === "prod") await page.getByRole("tab", { name: /prod/ }).click();
+  if (env === "prod") await page.getByRole("tab", { name: "Production" }).click();
   await page.getByRole("tab", { name: "Runs", exact: true }).click();
   await expect(page.getByRole("button", { name: "Run migrations" })).toBeVisible();
 }

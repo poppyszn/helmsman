@@ -11,19 +11,19 @@ test.describe("alice (admin)", () => {
     await expect(links.getByRole("link", { name: "Runbook" })).toHaveAttribute("href", "https://wiki.example.com/demo-app");
     await expect(links.getByRole("link", { name: "Dashboards" })).toBeVisible();
     // The staging-only link is not shown on prod.
-    await page.getByRole("tab", { name: "prod" }).click();
+    await page.getByRole("tab", { name: "Production" }).click();
     await expect(links.getByRole("link", { name: "Runbook" })).toBeVisible();
     await expect(links.getByRole("link", { name: "Dashboards" })).toHaveCount(0);
   });
 
   test("the address says where you are, and reloading or sharing it lands on the same view", async ({ page }) => {
     await page.goto("/apps/demo-app");
-    await page.getByRole("tab", { name: "prod" }).click();
+    await page.getByRole("tab", { name: "Production" }).click();
     await expect(page).toHaveURL(/\/apps\/demo-app\/prod$/);
     await page.getByRole("tab", { name: "Deployments", exact: true }).click();
     await expect(page).toHaveURL(/\/apps\/demo-app\/prod\/deployments$/);
     await page.reload();
-    await expect(page.getByRole("tab", { name: "prod" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tab", { name: "Production" })).toHaveAttribute("aria-selected", "true");
     await expect(page.getByRole("columnheader", { name: "Commit" })).toBeVisible();
     // The browser's back button goes back through the views.
     await page.goBack();
@@ -59,9 +59,10 @@ test.describe("alice (admin)", () => {
     await page.goto("/");
     // The repository is the group's heading; the app's row lists its environments.
     await expect(page.getByRole("region", { name: "Repository acme-org/demo-app" })).toBeVisible();
-    const card = page.getByRole("link", { name: /Demo App/ });
-    await expect(card).toContainText("staging");
-    await expect(card).toContainText("prod");
+    const group = page.getByRole("region", { name: "Repository acme-org/demo-app" });
+    await expect(group.getByRole("columnheader", { name: "Staging" })).toBeVisible();
+    await expect(group.getByRole("columnheader", { name: "Production" })).toBeVisible();
+    await expect(group.getByRole("row").filter({ hasText: "Demo App" })).toContainText("healthy");
   });
 
   test("the filter narrows the list and says when nothing matches", async ({ page }) => {
@@ -73,8 +74,8 @@ test.describe("alice (admin)", () => {
   });
 
   test("an environment shows status, container, revision and agent facts", async ({ page }) => {
-    await page.goto("/apps/demo-app");
-    await expect(page.getByRole("tab", { name: /staging/ })).toHaveAttribute("aria-selected", "true");
+    await page.goto("/apps/demo-app/staging/logs");
+    await expect(page.getByRole("tab", { name: "Staging" })).toHaveAttribute("aria-selected", "true");
     await expect(page.getByText("healthy", { exact: true })).toBeVisible();
     await expect(page.getByText("Health probe")).toBeVisible();
     await expect(page.getByText("Container", { exact: true })).toBeVisible();
@@ -84,17 +85,17 @@ test.describe("alice (admin)", () => {
   });
 
   test("switching to prod shows that environment", async ({ page }) => {
-    await page.goto("/apps/demo-app");
-    await page.getByRole("tab", { name: /prod/ }).click();
-    await expect(page.getByRole("tab", { name: /prod/ })).toHaveAttribute("aria-selected", "true");
+    await page.goto("/apps/demo-app/staging/logs");
+    await page.getByRole("tab", { name: "Production" }).click();
+    await expect(page.getByRole("tab", { name: "Production" })).toHaveAttribute("aria-selected", "true");
     await expect(page.getByText(/^running$/i)).toBeVisible();
   });
 
   test("switching environments keeps the active tab", async ({ page }) => {
     await page.goto("/apps/demo-app/staging/deployments");
-    await page.getByRole("tab", { name: "prod" }).click();
+    await page.getByRole("tab", { name: "Production" }).click();
     await expect(page).toHaveURL(/\/apps\/demo-app\/prod\/deployments$/);
-    await expect(page.getByRole("tab", { name: "prod" })).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tab", { name: "Production" })).toHaveAttribute("aria-selected", "true");
   });
 });
 
@@ -103,15 +104,15 @@ test.describe("carol (viewer on demo-app staging only)", () => {
 
   test("sees staging but not prod, and no admin navigation", async ({ page }) => {
     await page.goto("/apps/demo-app");
-    await expect(page.getByRole("tab", { name: /staging/ })).toBeVisible();
-    await expect(page.getByRole("tab", { name: /prod/ })).toHaveCount(0);
+    await expect(page.getByRole("tab", { name: "Staging" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Production" })).toHaveCount(0);
     for (const item of ["Users", "Access", "Catalog", "Agents", "Audit log", "GitHub", "Approvals", "Integrations"]) {
       await expect(page.getByRole("link", { name: item, exact: true })).toHaveCount(0);
     }
   });
 
   test("cannot restart or tail logs, and is told why", async ({ page }) => {
-    await page.goto("/apps/demo-app");
+    await page.goto("/apps/demo-app/staging/logs");
     await expect(page.getByRole("button", { name: "Restart container" })).toBeDisabled();
     await expect(page.getByRole("button", { name: "tail logs" })).toBeDisabled();
     await expect(page.getByText("You do not have permission to view logs")).toBeVisible();
