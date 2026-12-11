@@ -83,6 +83,7 @@ func run(log *slog.Logger) error {
 	hub := agenthub.New(st, aw, log)
 	ghAPI := gh.NewClient(cfg.GitHubAppAPIURL, githubTokens(cfg, log))
 	actSvc := actions.New(st, ghAPI, aw, log)
+	actSvc.Jobs = hub
 	go actSvc.WatchRepos(ctx, 10*time.Minute)
 	go actSvc.Run(ctx)
 	checker := &health.Checker{St: st, Agents: hub, Log: log}

@@ -11,7 +11,7 @@
 - Inspect all applications, environments, and container statuses across hosts.
 - Tail live container logs via WebSockets with automatic permission re-checking.
 - Safely trigger container restarts with audit tracking and concurrency protection.
-- Trigger migrations, seeds, and deployments via GitHub Actions (`workflow_dispatch`).
+- Trigger migrations, seeds, and deployments via GitHub Actions (`workflow_dispatch`), or run migrations and seeds on the host through the agent (`runner: agent`).
 - Enforce strict Role-Based Access Control (RBAC) linked to GitHub Organizations and Teams.
 - Maintain an append-only, tamper-proof audit log for every administrative and operational action.
 
@@ -32,7 +32,7 @@ AI agents must strictly uphold these inviolable constraints:
 
 2. **No Arbitrary Remote Code Execution**:
    - The agent container dials out to the IDP; it opens **zero inbound ports**.
-   - The agent protocol (`pkg/protocol`) only supports fixed, predefined message types (`restart`, `logs`, `health.check`). No free-form shell commands, arbitrary exec calls, or dynamic scripts are permitted.
+   - The agent protocol (`pkg/protocol`) only supports fixed, predefined message types (`restart`, `logs`, `health.check`, `job.request`). No free-form shell commands, arbitrary exec calls, or dynamic scripts are permitted. A `job.request` only names `migrate` or `seed`; the command comes from the agent's own `agent.yaml` (catalog `runner: agent`), never from the server.
 
 3. **Append-Only Audit Trail**:
    - The `audit_events` table is protected by PostgreSQL database triggers that raise exceptions on any `UPDATE`, `DELETE`, or `TRUNCATE`.

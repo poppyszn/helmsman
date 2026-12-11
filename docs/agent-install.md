@@ -1,6 +1,6 @@
 # Agent install
 
-The agent is a small Go container that runs on each app server. It dials out to the IDP over WSS, reads the local Docker socket, and can do three things: report container status, stream logs, and restart a container. It cannot run commands, and it opens no inbound ports.
+The agent is a small Go container that runs on each app server. It dials out to the IDP over WSS, reads the local Docker socket, and can do four things: report container status, stream logs, restart a container, and run the migrate and seed jobs you define in its own config. It cannot run any other command, and it opens no inbound ports.
 
 ## 1. Create the agent in the UI
 
@@ -30,10 +30,26 @@ allow:
       - http://api:8080/health
 ```
 
+To let the portal run migrations or seeds on this host (catalog `runner: agent`), add the action and the job. The server only names the job; the command is yours and is never taken from the server:
+
+```yaml
+    actions: [logs, restart, migrate, seed]
+    jobs:
+      - name: migrate           # migrate or seed
+        service: api            # takes this service's image, environment, network and mounts
+        command: ["./migrate", "up"]   # arguments, not a shell string
+        timeout: 10m            # default 10m, at most 1h
+      - name: seed
+        service: api
+        command: ["./seed"]
+```
+
+The job runs in a throwaway container made from the running service, like `docker compose run --rm`, and is removed when it ends. It gets `HELMSMAN_ENVIRONMENT`, `HELMSMAN_RUN_ID` and `HELMSMAN_REQUESTED_BY`. Its output (the newest 256 KB) goes back to the run log. Use `entrypoint: [sh, -c]` and a one item command to run a shell line. One job runs at a time per service.
+
 Rules the agent enforces itself, whatever the server asks:
 
 - A service that is not listed is invisible: it never appears in snapshots and its logs cannot be read.
-- `actions` is a subset of `logs` and `restart`. An empty or missing list allows nothing.
+- `actions` is a subset of `logs`, `restart`, `migrate` and `seed`. An empty or missing list allows nothing.
 - `health_urls` must match the catalog's `health.url` exactly for checks with `via: agent`.
 - An empty `allow` list means the agent reports nothing and refuses everything.
 - `idp_url` must be `wss://`. The agent refuses `ws://` unless `IDP_ALLOW_INSECURE=true` is set, which is for local development only.

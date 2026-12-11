@@ -51,6 +51,8 @@ type Actor struct {
 type Service struct {
 	Store *store.Store
 	GH    gh.API
+	// Jobs runs migrations and seeds on a host through its agent, for environments with runner: agent.
+	Jobs  AgentJobs
 	Audit *audit.Writer
 	Log   *slog.Logger
 	Now   func() time.Time
@@ -67,6 +69,7 @@ type Service struct {
 	Hook func(ctx context.Context, kind string, run store.ActionRun)
 
 	mu           sync.Mutex
+	agentRuns    map[string]struct{} // runs this process is waiting on
 	blockedUntil time.Time
 	checks       map[string]RepoCheck
 }
@@ -74,7 +77,7 @@ type Service struct {
 // New builds a service with the production timings.
 func New(st *store.Store, api gh.API, aw *audit.Writer, log *slog.Logger) *Service {
 	return &Service{Store: st, GH: api, Audit: aw, Log: log, Dedupe: 10 * time.Second, CorrelateEvery: 3 * time.Second,
-		CorrelateFor: 60 * time.Second, PollEvery: 5 * time.Second, Tick: time.Second, LogCap: 5 << 20, checks: map[string]RepoCheck{}}
+		CorrelateFor: 60 * time.Second, PollEvery: 5 * time.Second, Tick: time.Second, LogCap: 5 << 20, checks: map[string]RepoCheck{}, agentRuns: map[string]struct{}{}}
 }
 
 func (s *Service) now() time.Time {
@@ -151,15 +154,21 @@ func (s *Service) Request(ctx context.Context, a Actor, app, env, command, rerun
 	if err != nil {
 		return Result{}, err
 	}
-	if t.Spec.Workflows.Migrate == "" {
+	runner := t.Spec.RunnerOrDefault()
+	if runner == catalog.RunnerGitHub && t.Spec.Workflows.Migrate == "" {
 		return Result{}, fail(http.StatusConflict, "this environment has no migrate workflow in the catalog")
+	}
+	if runner == catalog.RunnerAgent && s.Jobs == nil {
+		return Result{}, fail(http.StatusConflict, "running jobs through an agent is not available on this server")
 	}
 	if command == Seed && !rbac.SeedAllowed(t.Spec.SeedAllowed()) {
 		_ = s.audit(ctx, a, "action.run.requested", t, "denied", map[string]any{"command": command, "reason": "allow_seed is false"})
 		return Result{}, fail(http.StatusForbidden, "seeding is not allowed in %s", env)
 	}
-	if reason, bad := s.RepoProblem(t.App.Repo); bad {
-		return Result{}, fail(http.StatusConflict, "actions are disabled for %s: %s", t.App.Repo, reason)
+	if runner == catalog.RunnerGitHub {
+		if reason, bad := s.RepoProblem(t.App.Repo); bad {
+			return Result{}, fail(http.StatusConflict, "actions are disabled for %s: %s", t.App.Repo, reason)
+		}
 	}
 	if rerunOf == "" {
 		if prev, err := s.Store.RecentRunBy(ctx, t.Env.ID, a.User.ID, command, s.now().Add(-s.Dedupe)); err == nil {
@@ -174,7 +183,10 @@ func (s *Service) Request(ctx context.Context, a Actor, app, env, command, rerun
 	id := newUUID()
 	inputs := map[string]string{"command": command, "environment": envInput(t), "requested_by": a.User.Login}
 	nr := store.NewRun{ID: id, CorrelationID: newUUID(), AppEnvID: t.Env.ID, Action: command, Inputs: inputs, Status: status,
-		RequestedBy: a.User.ID, Repo: t.App.Repo, Workflow: t.Spec.Workflows.Migrate, RerunOf: rerunOf}
+		RequestedBy: a.User.ID, Repo: t.App.Repo, Workflow: t.Spec.Workflows.Migrate, Runner: runner, RerunOf: rerunOf}
+	if runner == catalog.RunnerAgent {
+		nr.Repo, nr.Workflow = "", ""
+	}
 	if err := s.Store.CreateRun(ctx, nr); err != nil {
 		if errors.Is(err, store.ErrActiveRun) {
 			e := fail(http.StatusConflict, "another run is already active in this environment; wait for it to finish")
@@ -231,6 +243,10 @@ func (s *Service) dispatch(ctx context.Context, id string) {
 	t, err := s.Resolve(ctx, run.App, run.Env)
 	if err != nil {
 		_ = s.Store.Fail(ctx, id, "the environment no longer exists in the catalog")
+		return
+	}
+	if run.Runner == catalog.RunnerAgent {
+		s.dispatchAgent(ctx, run, t)
 		return
 	}
 	ref, warning, err := s.resolveRef(ctx, t, run.Repo)
@@ -316,8 +332,10 @@ func (s *Service) Approve(ctx context.Context, a Actor, runID string) (store.Act
 	if !a.Principal.CanApprove(scopeOf(t), run.RequestedBy, a.User.ID) {
 		return run, fail(http.StatusForbidden, "forbidden")
 	}
-	if reason, bad := s.RepoProblem(run.Repo); bad {
-		return run, fail(http.StatusConflict, "actions are disabled for %s: %s", run.Repo, reason)
+	if run.Runner != catalog.RunnerAgent {
+		if reason, bad := s.RepoProblem(run.Repo); bad {
+			return run, fail(http.StatusConflict, "actions are disabled for %s: %s", run.Repo, reason)
+		}
 	}
 	won, err := s.Store.Approve(ctx, runID, a.User.ID)
 	if err != nil {
@@ -373,6 +391,9 @@ func (s *Service) Cancel(ctx context.Context, a Actor, runID string) (store.Acti
 	case "queued", "in_progress", "waiting":
 	default:
 		return run, fail(http.StatusConflict, "this run cannot be cancelled in state %s", run.Status)
+	}
+	if run.Runner == catalog.RunnerAgent {
+		return run, fail(http.StatusConflict, "a job running on a host cannot be cancelled from here")
 	}
 	if run.GHRunID == nil {
 		return run, fail(http.StatusConflict, "the run is not visible on GitHub yet; try again in a few seconds")

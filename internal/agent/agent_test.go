@@ -179,3 +179,31 @@ func TestCutUTF8NeverSplitsARune(t *testing.T) {
 }
 
 func writeFile(p, s string) error { return osWriteFile(p, []byte(s)) }
+
+func TestJobsNeedTheActionAndAKnownService(t *testing.T) {
+	good := Config{IDPURL: "wss://x.example.com", Allow: []Allow{{ComposeProject: "p", Services: []string{"api"}, Actions: []string{"migrate"},
+		Jobs: []Job{{Name: "migrate", Service: "api", Command: []string{"./migrate", "up"}}}}}}
+	if err := good.validate(); err != nil {
+		t.Fatal(err)
+	}
+	if j, ok := good.FindJob("migrate", "p", "api"); !ok || j.Timeout != 10*time.Minute {
+		t.Fatalf("job should be found with the default timeout: %+v %v", j, ok)
+	}
+	if _, ok := good.FindJob("seed", "p", "api"); ok {
+		t.Fatal("a job that is not configured must not be found")
+	}
+	noAction := good
+	noAction.Allow = []Allow{{ComposeProject: "p", Services: []string{"api"}, Actions: []string{"logs"}, Jobs: good.Allow[0].Jobs}}
+	if _, ok := noAction.FindJob("migrate", "p", "api"); ok {
+		t.Fatal("a job needs the matching action in the allowlist")
+	}
+	bad := good
+	bad.Allow = []Allow{{ComposeProject: "p", Services: []string{"api"}, Actions: []string{"migrate"}, Jobs: []Job{{Name: "migrate", Service: "worker", Command: []string{"x"}}}}}
+	if bad.validate() == nil {
+		t.Fatal("a job for a service that is not allowed must be rejected")
+	}
+	bad.Allow[0].Jobs = []Job{{Name: "shell", Service: "api", Command: []string{"x"}}}
+	if bad.validate() == nil {
+		t.Fatal("only migrate and seed are job names")
+	}
+}

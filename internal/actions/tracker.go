@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/poppyszn/helmsman/internal/catalog"
 	"github.com/poppyszn/helmsman/internal/gh"
 	"github.com/poppyszn/helmsman/internal/store"
 )
@@ -49,6 +50,10 @@ func (s *Service) Poll(ctx context.Context) {
 func (s *Service) advance(ctx context.Context, r store.ActionRun) {
 	if r.DispatchedAt == nil {
 		s.dispatch(ctx, r.ID) // dispatch was never attempted (approver or server went away)
+		return
+	}
+	if r.Runner == catalog.RunnerAgent {
+		s.advanceAgent(ctx, r)
 		return
 	}
 	var err error

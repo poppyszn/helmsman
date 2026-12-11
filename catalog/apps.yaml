@@ -41,8 +41,8 @@ apps:
         container: { compose_project: helmsman-dev, service: static-demo }
         url: http://localhost:9003
         health: { url: http://static-demo/, via: agent }
-        workflows: { migrate: migrate.yml }
-        github_environment: staging
+        # Migrations here run on the host through the agent (see deploy/agent.dev.yaml), not GitHub Actions.
+        runner: agent
         # The page posts Faro telemetry with this app name and the environment "staging".
         logs: { faro_app: static-demo }
   # An app of a second organization, so the organization switcher can be tried locally. Its repository is not

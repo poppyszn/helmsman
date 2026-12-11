@@ -35,15 +35,18 @@ type Link struct {
 
 // Env is one deployment of an app.
 type Env struct {
-	Env               string    `yaml:"env" json:"env"`
-	Tier              string    `yaml:"tier" json:"tier"`
-	Agent             string    `yaml:"agent" json:"agent"`
-	Container         Container `yaml:"container" json:"container"`
-	URL               string    `yaml:"url" json:"url"`
-	Health            Health    `yaml:"health" json:"health"`
-	Workflows         Workflows `yaml:"workflows" json:"workflows"`
-	GitHubEnvironment string    `yaml:"github_environment" json:"github_environment"`
-	AllowSeed         *bool     `yaml:"allow_seed" json:"allow_seed"`
+	Env       string    `yaml:"env" json:"env"`
+	Tier      string    `yaml:"tier" json:"tier"`
+	Agent     string    `yaml:"agent" json:"agent"`
+	Container Container `yaml:"container" json:"container"`
+	URL       string    `yaml:"url" json:"url"`
+	Health    Health    `yaml:"health" json:"health"`
+	Workflows Workflows `yaml:"workflows" json:"workflows"`
+	// Runner says where migrations and seeds run: "github" (default, the migrate workflow) or "agent" (a job
+	// defined in the agent's own agent.yaml, run on the host).
+	Runner            string `yaml:"runner" json:"runner"`
+	GitHubEnvironment string `yaml:"github_environment" json:"github_environment"`
+	AllowSeed         *bool  `yaml:"allow_seed" json:"allow_seed"`
 	// RequireApproval makes a migration or seed wait for a second person with action.approve before it is
 	// started. Off unless set to true. A run still needs the permission on that exact environment.
 	RequireApproval *bool `yaml:"require_approval" json:"require_approval"`
@@ -89,6 +92,20 @@ type Health struct {
 type Workflows struct {
 	Deploy  string `yaml:"deploy" json:"deploy"`
 	Migrate string `yaml:"migrate" json:"migrate"`
+}
+
+// Runners for migrations and seeds.
+const (
+	RunnerGitHub = "github"
+	RunnerAgent  = "agent"
+)
+
+// RunnerOrDefault returns the runner, github when unset.
+func (e Env) RunnerOrDefault() string {
+	if e.Runner == "" {
+		return RunnerGitHub
+	}
+	return e.Runner
 }
 
 // SeedAllowed applies the default: seeds are off for prod, on for nonprod.

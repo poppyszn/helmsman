@@ -32,10 +32,25 @@ apps:
           deploy: deploy.yml    # optional
           migrate: migrate.yml  # handles both migrate and seed
         github_environment: staging
+        runner: github          # github (default) or agent: run migrations and seeds on the host, see below
         allow_seed: true        # default: true for nonprod, false for prod
         require_approval: false # default false; true makes runs wait for a second person
         monitor: { errors: true, error_alert: 20 }  # optional: count errors in the logs, see monitoring.md
 ```
+
+## Running migrations and seeds on the host
+
+With `runner: agent` the Run migrations and Run seed buttons do not use GitHub Actions. The server asks the environment's agent to run a job, and the agent runs the command written in its own `agent.yaml` (see [agent-install.md](agent-install.md)). Use it when migrations are not a GitHub workflow, for example a plain Docker host, or a GitOps setup where the workflow does not fit.
+
+```yaml
+      - env: staging
+        agent: staging-app-01
+        runner: agent
+        container: { compose_project: billing, service: api }
+        # workflows.migrate and github_environment are not needed
+```
+
+Everything around a run is the same as for GitHub runs: the permission on the environment, `allow_seed`, `require_approval` and a second person for production seeds, one active run per environment, the audit entries and the run log (the output of the job, newest 256 KB). A run on the host cannot be cancelled from the portal, and if the server restarts while one runs its result is shown as `unknown`.
 
 ## Quick links
 

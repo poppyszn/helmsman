@@ -5,7 +5,18 @@ discovery: true
 allow:
   - compose_project: helmsman-dev
     services: [demo-app, demo-app-2, static-demo]
-    actions: [logs, restart]
+    actions: [logs, restart, migrate, seed]
+    # What the portal's Migrate and Seed buttons run for static-demo. The command is fixed here; the server only
+    # names the job. It runs in a throwaway container made from the running service.
+    jobs:
+      - name: migrate
+        service: static-demo
+        entrypoint: [sh, -c]
+        command: ["echo migrating $HELMSMAN_ENVIRONMENT; sleep 3; echo applied 3 migrations"]
+      - name: seed
+        service: static-demo
+        entrypoint: [sh, -c]
+        command: ["echo seeding; sleep 1; echo done"]
     health_urls:
       - http://demo-app:8080/health
       - http://demo-app-2:8080/health

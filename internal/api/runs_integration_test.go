@@ -16,6 +16,7 @@ import (
 	"github.com/poppyszn/helmsman/internal/fakegithub"
 	"github.com/poppyszn/helmsman/internal/gh"
 	"github.com/poppyszn/helmsman/internal/store"
+	"github.com/poppyszn/helmsman/pkg/protocol"
 )
 
 func newTestActions(t *testing.T, st *store.Store, aw *audit.Writer, ghURL string) *actions.Service {
@@ -642,5 +643,95 @@ func TestApprovalIsOptInPerEnvironment(t *testing.T) {
 	carol.login("carol")
 	if code, _ := r.start(carol, "billing-api", "prod", "migrate"); code != 403 {
 		t.Fatalf("permission is still required: %d", code)
+	}
+}
+
+type fakeJobs struct {
+	res  protocol.JobResult
+	err  error
+	reqs []protocol.JobRequest
+	hold chan struct{}
+}
+
+func (f *fakeJobs) RunJob(_ context.Context, agentID string, req protocol.JobRequest, _ time.Duration) (protocol.JobResult, error) {
+	f.reqs = append(f.reqs, req)
+	if f.hold != nil {
+		<-f.hold
+	}
+	return f.res, f.err
+}
+
+func TestAgentRunnerMigratesWithoutGitHub(t *testing.T) {
+	r := newRunsEnv(t)
+	r.bind("user", itoa(r.userID("bob")), "developer", "batch", "*")
+	code := 0
+	ec := 0
+	jobs := &fakeJobs{res: protocol.JobResult{Status: protocol.ResultOK, ExitCode: &ec, Output: "migrated 3 files\n"}}
+	r.act.Jobs = jobs
+	var out runResp
+	code = r.bob.json("POST", "/api/apps/batch/envs/staging/actions/migrate", map[string]any{}, &out)
+	if code != 202 {
+		t.Fatalf("start: %d %+v", code, out)
+	}
+	done := r.settle(out.Run.ID, "succeeded")
+	if done.Runner != "agent" || done.GHRunID != nil || done.Repo != "" {
+		t.Fatalf("an agent run has no GitHub parts: %+v", done)
+	}
+	if len(r.gh.Dispatches()) != 0 {
+		t.Fatalf("nothing may be dispatched to GitHub")
+	}
+	if len(jobs.reqs) != 1 || jobs.reqs[0].Job != "migrate" || jobs.reqs[0].Selector.ComposeProject != "batch" ||
+		jobs.reqs[0].Selector.Service != "api" || jobs.reqs[0].Environment != "staging" || jobs.reqs[0].RequestedBy != "bob" {
+		t.Fatalf("job request wrong: %+v", jobs.reqs)
+	}
+	logs, err := r.st.RunLogs(context.Background(), done.ID)
+	if err != nil || len(logs) != 1 || !strings.Contains(logs[0].Content, "migrated 3 files") {
+		t.Fatalf("output not kept: %v %+v", err, logs)
+	}
+	got := strings.Join(r.auditActions(), ",")
+	if !strings.Contains(got, "action.run.requested:ok") || !strings.Contains(got, "action.run.dispatched:ok") || !strings.Contains(got, "action.run.completed:ok") {
+		t.Fatalf("audit trail incomplete: %s", got)
+	}
+}
+
+func TestAgentRunnerFailureKeepsOutputAndMessage(t *testing.T) {
+	r := newRunsEnv(t)
+	r.bind("user", itoa(r.userID("bob")), "developer", "batch", "*")
+	ec := 3
+	r.act.Jobs = &fakeJobs{res: protocol.JobResult{Status: protocol.ResultFailed, ExitCode: &ec, Message: "the job exited with code 3", Output: "boom\n"}}
+	var out runResp
+	if code := r.bob.json("POST", "/api/apps/batch/envs/staging/actions/migrate", map[string]any{}, &out); code != 202 {
+		t.Fatalf("start: %d", code)
+	}
+	done := r.settle(out.Run.ID, "failed")
+	if done.Error == nil || !strings.Contains(*done.Error, "code 3") {
+		t.Fatalf("error message missing: %+v", done)
+	}
+	logs, _ := r.st.RunLogs(context.Background(), done.ID)
+	if len(logs) != 1 || logs[0].Content != "boom\n" {
+		t.Fatalf("output not kept: %+v", logs)
+	}
+}
+
+func TestAgentRunUnknownAfterServerRestart(t *testing.T) {
+	r := newRunsEnv(t)
+	r.bind("user", itoa(r.userID("bob")), "developer", "batch", "*")
+	hold := make(chan struct{})
+	r.act.Jobs = &fakeJobs{hold: hold, res: protocol.JobResult{Status: protocol.ResultOK}}
+	var out runResp
+	if code := r.bob.json("POST", "/api/apps/batch/envs/staging/actions/migrate", map[string]any{}, &out); code != 202 {
+		t.Fatalf("start: %d", code)
+	}
+	// A new process does not hold the run, so the poller cannot follow it any more.
+	fresh := newTestActions(t, r.st, &audit.Writer{Pool: r.st.Pool}, r.ghURL)
+	fresh.Jobs = &fakeJobs{}
+	if _, err := r.st.Pool.Exec(context.Background(), `UPDATE action_runs SET next_poll_at=now() WHERE id::text=$1`, out.Run.ID); err != nil {
+		t.Fatal(err)
+	}
+	fresh.Poll(context.Background())
+	got, _ := r.st.GetRun(context.Background(), out.Run.ID)
+	close(hold)
+	if got.Status != "unknown" || got.Error == nil {
+		t.Fatalf("expected unknown with an explanation, got %+v", got)
 	}
 }

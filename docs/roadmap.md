@@ -40,7 +40,7 @@ Migrations and seeds run through GitHub Actions today. Teams on GitOps or Kubern
 
 | Item | Status | Why and notes |
 |---|---|---|
-| Agent runner | Planned | The server sends only the job name (`migrate` or `seed`). The command is fixed in the agent's own `agent.yaml`, for example `docker compose run --rm api ./migrate up`, so there is still no free form command from the server. Allowlist, approvals, `allow_seed` and audit apply as before. |
+| Agent runner | Built | Catalog `runner: agent` runs the migrate and seed jobs from the agent's own `agent.yaml` (see [catalog.md](catalog.md#running-migrations-and-seeds-on-the-host)). Still to do: live output while the job runs, and cancel. |
 | Webhook runner | Planned | A signed POST to any URL (Argo Workflows events, Tekton, other CI) and a completion callback. The generic route for GitOps setups. |
 | Kubernetes runner | Considering | An in-cluster agent creates a Job from a template defined ahead of time (for example from a CronJob), with a narrow ServiceAccount, and follows its status and logs. With ArgoCD, migrations often belong in a PreSync hook Job, so Helmsman would then only show that Job's status. |
 | GitHub App by manifest | Planned | One click on the setup page creates the GitHub App with the right permissions and stores its keys. Replaces the hardest manual step. |

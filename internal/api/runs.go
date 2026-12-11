@@ -33,7 +33,10 @@ func (s *Server) actor(r *http.Request) actions.Actor {
 
 func (s *Server) viewRun(r store.ActionRun, p rbac.Principal, uid int64) runView {
 	sc := rbac.Scope{AppID: r.App, Env: r.Env, Tier: r.Tier}
-	v := runView{ActionRun: r, WorkflowURL: "https://github.com/" + r.Repo + "/actions/workflows/" + r.Workflow}
+	v := runView{ActionRun: r}
+	if r.Runner != "agent" {
+		v.WorkflowURL = "https://github.com/" + r.Repo + "/actions/workflows/" + r.Workflow
+	}
 	perm := actions.PermissionFor(r.Action)
 	can := p.Allowed(perm, sc)
 	pending := r.Status == "pending_approval"
@@ -79,7 +82,10 @@ func (s *Server) handleListRuns(w http.ResponseWriter, r *http.Request) {
 	for _, x := range runs {
 		out = append(out, s.viewRun(x, c.Principal, c.User.ID))
 	}
-	problem, disabled := s.Actions.RepoProblem(t.App.Repo)
+	problem, disabled := "", false
+	if t.Spec.RunnerOrDefault() == "github" {
+		problem, disabled = s.Actions.RepoProblem(t.App.Repo)
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"runs":            out,
 		"can_migrate":     c.Principal.Allowed(rbac.ActionMigrate, sc) && !disabled,
@@ -88,6 +94,7 @@ func (s *Server) handleListRuns(w http.ResponseWriter, r *http.Request) {
 		"needs_approval":  t.Spec.NeedsApproval(),
 		"disabled_reason": problem,
 		"repo":            t.App.Repo,
+		"runner":          t.Spec.RunnerOrDefault(),
 	})
 }
 

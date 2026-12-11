@@ -136,6 +136,7 @@ export type Run = {
   rejected_by: string | null;
   gh_run_url: string | null;
   workflow_url: string;
+  runner: "github" | "agent";
   ref: string | null;
   warning: string | null;
   error: string | null;
@@ -157,6 +158,7 @@ export type RunsResponse = {
   needs_approval: boolean;
   disabled_reason: string;
   repo: string;
+  runner: "github" | "agent";
 };
 
 export type Deployment = {

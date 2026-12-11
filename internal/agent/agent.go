@@ -259,6 +259,11 @@ func (s *session) dispatch(env protocol.Envelope) {
 		if protocol.Unmarshal(env, &m) == nil {
 			go s.action(m)
 		}
+	case protocol.TypeJobRequest:
+		var m protocol.JobRequest
+		if protocol.Unmarshal(env, &m) == nil {
+			go s.job(m)
+		}
 	case protocol.TypeError:
 		var m protocol.ErrorMsg
 		if protocol.Unmarshal(env, &m) == nil {
@@ -428,6 +433,81 @@ func (s *session) action(m protocol.ActionRequest) {
 	s.a.log.Info("restarted", "service", key)
 	s.kick()
 	reply(protocol.ResultOK, "restarted")
+}
+
+// job runs a migrate or seed job that this agent's own config defines. The request only names the job and the
+// service; the command, image and settings come from agent.yaml and the running container, never from the server.
+func (s *session) job(m protocol.JobRequest) {
+	reply := func(r protocol.JobResult) {
+		r.RequestID = m.RequestID
+		_ = s.send(protocol.TypeJobResult, r)
+	}
+	sel := m.Selector
+	job, ok := s.a.cfg.FindJob(m.Job, sel.ComposeProject, sel.Service)
+	if !ok {
+		s.a.log.Warn("job refused by allowlist", "job", m.Job, "project", sel.ComposeProject, "service", sel.Service)
+		reply(protocol.JobResult{Status: protocol.ResultDenied, Message: "this job is not configured on the agent for that service"})
+		return
+	}
+	key := sel.ComposeProject + "/" + sel.Service + "/job"
+	s.mu.Lock()
+	if s.restarts[key] {
+		s.mu.Unlock()
+		reply(protocol.JobResult{Status: protocol.ResultFailed, Message: "a job is already running for this service"})
+		return
+	}
+	s.restarts[key] = true
+	s.mu.Unlock()
+	defer func() { s.mu.Lock(); delete(s.restarts, key); s.mu.Unlock() }()
+
+	_, in, err := s.a.docker.Find(s.ctx, s.a.cfg, sel.ComposeProject, sel.Service)
+	if err != nil {
+		msg := "docker unavailable"
+		if errors.Is(err, errNotFound) {
+			msg = "the service container was not found; the job borrows its image and settings"
+		}
+		reply(protocol.JobResult{Status: protocol.ResultFailed, Message: msg})
+		return
+	}
+	env := []string{"HELMSMAN_JOB=" + m.Job}
+	for k, v := range map[string]string{"HELMSMAN_ENVIRONMENT": m.Environment, "HELMSMAN_RUN_ID": m.RunID, "HELMSMAN_REQUESTED_BY": m.RequestedBy} {
+		if v != "" && safeEnvValue(v) {
+			env = append(env, k+"="+v)
+		}
+	}
+	name := "helmsman-job-" + m.RequestID
+	s.a.log.Info("job started", "job", m.Job, "project", sel.ComposeProject, "service", sel.Service, "run", m.RunID)
+	start := time.Now()
+	out, err := s.a.docker.RunJob(s.ctx, in, job, env, name, protocol.MaxJobOutput)
+	dur := time.Since(start).Milliseconds()
+	if err != nil {
+		s.a.log.Warn("job could not run", "job", m.Job, "err", err)
+		reply(protocol.JobResult{Status: protocol.ResultFailed, Message: "the job could not be started: " + err.Error(), DurationMS: dur})
+		return
+	}
+	code := out.ExitCode
+	res := protocol.JobResult{Status: protocol.ResultOK, ExitCode: &code, Output: out.Output, Truncated: out.Truncated, DurationMS: dur}
+	switch {
+	case out.TimedOut:
+		res.Status, res.Message = protocol.ResultFailed, "the job ran longer than "+job.Timeout.String()+" and was stopped"
+	case code != 0:
+		res.Status, res.Message = protocol.ResultFailed, fmt.Sprintf("the job exited with code %d", code)
+	}
+	s.a.log.Info("job finished", "job", m.Job, "status", res.Status, "exit", code, "ms", dur)
+	reply(res)
+}
+
+// safeEnvValue keeps what the server passes into a job's environment to plain characters.
+func safeEnvValue(v string) bool {
+	if len(v) > 200 {
+		return false
+	}
+	for _, r := range v {
+		if !(r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || strings.ContainsRune("-_.:/@ ", r)) {
+			return false
+		}
+	}
+	return true
 }
 
 func (s *session) healthCheck(m protocol.HealthCheck) {
