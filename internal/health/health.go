@@ -159,6 +159,10 @@ func (c *Checker) probe(ctx context.Context, e store.EnvRow, spec catalog.Env) {
 	status := Classify(code, time.Duration(latencyMS)*time.Millisecond, errMsg)
 	if err := c.St.AddHealth(ctx, e.ID, status, code, latencyMS); err != nil {
 		c.Log.Error("health: store", "err", err)
+		return
+	}
+	if err := c.St.TrackIncident(ctx, e.ID, status, code); err != nil {
+		c.Log.Error("health: incident", "err", err)
 	}
 }
 

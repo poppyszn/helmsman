@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
-import { api, formatTime, type App, type DeploymentsResponse, type EnvStatus, type TimelineResp } from "@/lib/api";
+import { api, formatPct, formatTime, type App, type Monitoring, type DeploymentsResponse, type EnvStatus, type TimelineResp } from "@/lib/api";
 import { envLabel } from "@/lib/envname";
 import { StatusDot } from "@/components/StatusBadge";
 import { RunStatusBadge } from "@/components/RunStatus";
+import { CertChip } from "@/components/CertChip";
 
 const levelDot = { ok: "bg-healthy", info: "bg-zinc-600", warn: "bg-degraded", bad: "bg-down" } as const;
 
@@ -33,6 +34,13 @@ export function OverviewPanel({ app, env, tz }: { app: App; env: string; tz: str
       refetchInterval: 15_000,
     })),
   });
+  const monitoring = useQueries({
+    queries: app.environments.map((e) => ({
+      queryKey: ["monitoring", app.id, e.env],
+      queryFn: () => api<Monitoring>(`/api/apps/${app.id}/envs/${e.env}/monitoring`),
+      refetchInterval: 60_000,
+    })),
+  });
   const timeline = useQuery<TimelineResp>({ queryKey: ["timeline", app.id, env], queryFn: () => api(`/api/apps/${app.id}/envs/${env}/timeline`), refetchInterval: 15_000 });
   const deployments = useQuery<DeploymentsResponse>({ queryKey: ["deployments", app.id, env], queryFn: () => api(`/api/apps/${app.id}/envs/${env}/deployments`), refetchInterval: 30_000 });
 
@@ -50,6 +58,8 @@ export function OverviewPanel({ app, env, tz }: { app: App; env: string; tz: str
                 <th className="pb-2 pr-4 font-medium">Environment</th>
                 <th className="pb-2 pr-4 font-medium">Status</th>
                 <th className="pb-2 pr-4 font-medium">Revision</th>
+                <th className="pb-2 pr-4 font-medium">Uptime, 30 days</th>
+                <th className="pb-2 pr-4 font-medium">Errors, 24 hours</th>
                 <th className="pb-2 pr-4 font-medium">Container</th>
                 <th className="pb-2 font-medium">Last restart</th>
               </tr>
@@ -57,6 +67,7 @@ export function OverviewPanel({ app, env, tz }: { app: App; env: string; tz: str
             <tbody>
               {app.environments.map((e, i) => {
                 const s = statuses[i]?.data;
+                const mon = monitoring[i]?.data;
                 return (
                   <tr key={e.env} className="group">
                     <td className="py-2 pr-4">
@@ -71,6 +82,13 @@ export function OverviewPanel({ app, env, tz }: { app: App; env: string; tz: str
                       </span>
                     </td>
                     <td className="py-2 pr-4 font-mono text-xs">{s?.container?.revision ? s.container.revision.slice(0, 7) : <span className="text-zinc-500">unknown</span>}</td>
+                    <td className="py-2 pr-4 font-mono text-xs tabular-nums">
+                      {mon ? formatPct(mon.windows["30d"]?.uptime_pct ?? null) : "-"}
+                      {mon?.cert && mon.cert.state !== "ok" && (
+                        <span className="ml-2 font-sans"><CertChip cert={mon.cert} /></span>
+                      )}
+                    </td>
+                    <td className="py-2 pr-4 font-mono text-xs tabular-nums text-zinc-400">{mon ? (mon.errors.enabled ? mon.windows["24h"]?.errors ?? 0 : "off") : "-"}</td>
                     <td className="py-2 pr-4 text-zinc-400">{s?.container ? `${s.container.state}, ${s.container.restart_count} restart${s.container.restart_count === 1 ? "" : "s"}` : "-"}</td>
                     <td className="py-2 text-zinc-400">{s?.last_restart ? formatTime(s.last_restart, tz) : "never"}</td>
                   </tr>

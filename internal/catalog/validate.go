@@ -79,6 +79,9 @@ func Validate(c *Catalog, agentExists func(id string) bool) []error {
 			if !fileRE.MatchString(e.Workflows.Migrate) {
 				add("%s: workflows.migrate must be a workflow file name", et)
 			}
+			if e.Monitor.ErrorAlert < 0 || e.Monitor.ErrorAlert > 100000 {
+				add("%s: monitor.error_alert must be between 0 and 100000", et)
+			}
 			if e.GitHubEnvironment == "" {
 				add("%s: github_environment is required", et)
 			}

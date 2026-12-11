@@ -34,6 +34,7 @@ apps:
         github_environment: staging
         allow_seed: true        # default: true for nonprod, false for prod
         require_approval: false # default false; true makes runs wait for a second person
+        monitor: { errors: true, error_alert: 20 }  # optional: count errors in the logs, see monitoring.md
 ```
 
 ## Quick links

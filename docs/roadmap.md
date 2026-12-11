@@ -23,6 +23,7 @@ Notifications already go to email and webhooks ([notifications.md](notifications
 | Sentry, Grafana, Uptime Kuma links | Considering | Already possible as **Tools** links and per-app quick links. Deeper integration (show open issues or firing alerts on the app page) needs a read token per tool and a decision on where those tokens live. |
 | Jira or Linear | Parked | Creating tickets from failed deploys. Low demand so far; webhooks cover it for teams that want it. |
 | Mail viewer (Mailpit) | Parked | A Mail page for development environments was built and removed. Not needed for now; the design (native page, sandboxed HTML, read through the agent or a direct URL) is in the pull request history. |
+| Browser errors in the portal | Considering | Faro and Alloy already send browser logs to Loki and the Logs tab shows them (see [logs.md](logs.md)). Next: count browser exceptions per app like server errors (Monitoring tab, `env.error_spike`), group them by masked message, and give the Faro snippet and Alloy setup from the Integrations page so a new app is one copy and paste. Counts and masked messages only, as for server errors. |
 
 ## Adoption and setup
 

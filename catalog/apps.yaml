@@ -19,6 +19,7 @@ apps:
         github_environment: staging
         allow_seed: true
         logs: { faro_app: demo-app }
+        monitor: { errors: true, error_alert: 20 }
       # A dev stand-in for production so the approval flow can be tried locally.
       - env: prod
         tier: prod

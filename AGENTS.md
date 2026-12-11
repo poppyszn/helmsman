@@ -216,6 +216,10 @@ Login at http://localhost:5173 using the fake GitHub OAuth picker:
 ### H. Access requests and first sign-in
 - Someone in an allowed organization who has no role binding signs in and sees "You don't have access yet" (`/api/me` reports `has_access: false`). They are listed under Access > Awaiting access for an admin to grant a role; granting uses the ordinary bindings API.
 
+### H2. Monitoring (`internal/errmon`, `internal/health`, `internal/store/monitoring.go`)
+- Health probes roll up into hourly totals (uptime for 24h, 7d and 30d, outages, response time); the certificate of public https URLs is read twice a day and never for private addresses.
+- Error counting is opt in per environment (`monitor.errors`). It reads logs through the agent and keeps only counts and masked messages: raw log lines are never stored, audited or sent in a notification. Error counts need `logs.view`. See [docs/monitoring.md](docs/monitoring.md).
+
 ### I. Apps page features
 - Catalog `tags` (app and environment) feed the tag filter; an app's organization is the owner of its repo; external tools are rows in `custom_apps`, managed by admins and visible to anyone who can see apps.
 

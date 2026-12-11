@@ -19,6 +19,7 @@ Helmsman can tell people when something needs them, by **email** or **webhook**,
 **Choose exactly what a channel sends.** Each channel has three limits, all optional:
 
 - **Events:** tick only the ones you want, for example uptime for the on-call channel and deployments for a team channel.
+- **Monitoring events:** `env.error_spike` (error count only, never log text) and `cert.expiring`; see [monitoring.md](monitoring.md).
 - **Which apps:** all apps, or only the apps you pick.
 - **Which environments:** all, or only the environment names you pick (for example `prod`). A separate setting limits a channel to production or non-production environments.
 

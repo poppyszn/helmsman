@@ -296,3 +296,51 @@ export type AccessRequest = {
   last_login_at: string | null;
   orgs: { org: string; teams: string[] }[];
 };
+
+export type UptimeBucket = { t: string; total: number; ok: number; slow: number; fail: number; latency_avg_ms: number; latency_max_ms: number };
+export type ErrorBucket = { t: string; errors: number; warnings: number };
+export type MonitoringWindow = {
+  uptime_pct: number | null;
+  checks: number;
+  incidents: number;
+  downtime_s: number;
+  longest_outage_s: number;
+  mean_recovery_s: number;
+  avg_latency_ms: number;
+  max_latency_ms: number;
+  errors: number;
+  warnings: number;
+  errors_per_hour: number;
+};
+export type CertState = "ok" | "warn" | "soon" | "expired" | "problem";
+export type Cert = { host: string; issuer: string; subject: string; not_after: string | null; days_left: number; state: CertState; problem: string; checked_at: string };
+export type Monitoring = {
+  configured: boolean;
+  windows: Record<"24h" | "7d" | "30d", MonitoringWindow>;
+  hourly: UptimeBucket[];
+  daily: UptimeBucket[];
+  incidents: { started_at: string; ended_at: string | null; duration_s: number; http_code: number }[];
+  cert: Cert | null;
+  errors: { enabled: boolean; hourly: ErrorBucket[]; daily: ErrorBucket[]; sampled: boolean; alert: number };
+};
+export type ErrorGroups = { enabled: boolean; range: string; groups: { message: string; seen: number; first_seen: string; last_seen: string }[] };
+
+/** 372 -> "6m 12s", 90000 -> "1d 1h". */
+export function formatDuration(totalSeconds: number): string {
+  const s = Math.max(0, Math.round(totalSeconds));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return s % 60 && m < 10 ? `${m}m ${s % 60}s` : `${m}m`;
+  const h = Math.floor(m / 60);
+  if (h < 24) return m % 60 ? `${h}h ${m % 60}m` : `${h}h`;
+  const d = Math.floor(h / 24);
+  return h % 24 ? `${d}d ${h % 24}h` : `${d}d`;
+}
+
+/** 99.9812 -> "99.98%". Never rounds a result below 100 up to 100. */
+export function formatPct(p: number | null): string {
+  if (p === null) return "no data";
+  if (p >= 100) return "100%";
+  const v = Math.floor(p * 100) / 100;
+  return `${v.toFixed(v >= 99.995 ? 3 : 2)}%`;
+}

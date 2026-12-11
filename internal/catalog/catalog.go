@@ -48,6 +48,8 @@ type Env struct {
 	// started. Off unless set to true. A run still needs the permission on that exact environment.
 	RequireApproval *bool `yaml:"require_approval" json:"require_approval"`
 	Logs            Logs  `yaml:"logs" json:"logs"`
+	// Monitor turns on checks beyond the health probe (see Monitor).
+	Monitor Monitor `yaml:"monitor" json:"monitor"`
 	// Links are shortcuts for this environment only. The app's own links come first.
 	Links []Link `yaml:"links" json:"links"`
 	// Tags label this environment (the app's tags are added to it).
@@ -59,6 +61,15 @@ type Env struct {
 // container logs. Its Faro environment must equal this env's name.
 type Logs struct {
 	FaroApp string `yaml:"faro_app" json:"faro_app"`
+}
+
+// Monitor configures what Helmsman watches besides the health URL. The certificate of a public https URL is
+// always read; error counting reads the container's logs through the agent, so it is opt in and reviewed here.
+type Monitor struct {
+	// Errors counts error and warning lines in the container logs (only counts and masked messages are kept).
+	Errors bool `yaml:"errors" json:"errors"`
+	// ErrorAlert is the number of errors in five minutes that raises an alert. 0 means the default (20).
+	ErrorAlert int `yaml:"error_alert" json:"error_alert"`
 }
 
 // Container selects a container by compose labels, never by ID.

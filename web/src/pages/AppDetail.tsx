@@ -8,7 +8,7 @@ import {
   Check,
   Globe,
 } from "lucide-react";
-import { api, formatTime, useMe, type App, type Env, type EnvStatus } from "@/lib/api";
+import { api, formatTime, useMe, type App, type Env, type EnvStatus, type Monitoring } from "@/lib/api";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,11 +26,13 @@ import { LogHistory } from "@/components/LogHistory";
 import { RunsPanel } from "@/components/RunsPanel";
 import { DeploymentsPanel } from "@/components/DeploymentsPanel";
 import { OverviewPanel } from "@/components/OverviewPanel";
+import { MonitoringPanel } from "@/components/MonitoringPanel";
+import { CertChip } from "@/components/CertChip";
 import { TimelinePanel } from "@/components/TimelinePanel";
 import { AppTitle } from "@/components/AppTitle";
 
-type Tab = "overview" | "logs" | "timeline" | "events" | "runs" | "deployments";
-const TABS: Tab[] = ["overview", "logs", "timeline", "events", "runs", "deployments"];
+type Tab = "overview" | "monitoring" | "logs" | "timeline" | "events" | "runs" | "deployments";
+const TABS: Tab[] = ["overview", "monitoring", "logs", "timeline", "events", "runs", "deployments"];
 
 const reasonText: Record<string, string> = {
   agent_offline: "The host agent on this server is offline.",
@@ -184,6 +186,7 @@ function EnvInspector({ switcher, data, app, repo, tags, env, tab: activeTab, on
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "overview", label: "Overview" },
+    { id: "monitoring", label: "Monitoring" },
     { id: "logs", label: "Logs" },
     { id: "timeline", label: "Timeline" },
     { id: "events", label: `Events (${s.events.length})` },
@@ -236,6 +239,8 @@ function EnvInspector({ switcher, data, app, repo, tags, env, tab: activeTab, on
         <div key={`${env.env}:${activeTab}`} className="animate-fade-in">
         {activeTab === "overview" ? (
           <OverviewPanel app={data} env={env.env} tz={tz} />
+        ) : activeTab === "monitoring" ? (
+          <MonitoringPanel app={app} env={env.env} tz={tz} canLogs={s.can_logs} />
         ) : activeTab === "timeline" ? (
           <TimelinePanel app={app} env={env.env} tz={tz} />
         ) : activeTab === "runs" ? (
@@ -306,7 +311,7 @@ function EnvInspector({ switcher, data, app, repo, tags, env, tab: activeTab, on
       </div>
 
       <aside aria-label="Environment details" className="space-y-4 xl:sticky xl:top-4 xl:self-start">
-        {env.url && <SiteCard url={env.url} />}
+        {env.url && <SiteCard url={env.url} app={app} env={env.env} />}
         <div className="space-y-5 rounded-2xl bg-surface-1 p-5 shadow-[var(--shadow-raised)]">
           <Detail label="Health probe">
             {lastProbe ? (
@@ -419,8 +424,9 @@ function EnvInspector({ switcher, data, app, repo, tags, env, tab: activeTab, on
 }
 
 /** The address of the running app: its own icon when the site has one, the host, and a link out. */
-function SiteCard({ url }: { url: string }) {
+function SiteCard({ url, app, env }: { url: string; app: string; env: string }) {
   const [broken, setBroken] = useState(false);
+  const mon = useQuery<Monitoring>({ queryKey: ["monitoring", app, env], queryFn: () => api(`/api/apps/${app}/envs/${env}/monitoring`), refetchInterval: 60_000 });
   let origin = "";
   try {
     origin = new URL(url).origin;
@@ -444,6 +450,7 @@ function SiteCard({ url }: { url: string }) {
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-medium text-zinc-500">Live URL</span>
         <span className="block truncate font-mono text-[13px] text-fg">{url.replace(/^https?:\/\//, "")}</span>
+        {mon.data?.cert && <CertChip cert={mon.data.cert} />}
       </span>
       <ExternalLink className="size-4 shrink-0 text-zinc-500 transition-colors group-hover:text-fg" strokeWidth={1.75} />
     </a>

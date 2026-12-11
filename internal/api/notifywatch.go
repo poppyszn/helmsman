@@ -156,6 +156,7 @@ func (w *watcher) env(ctx context.Context, a store.AppRow, e store.EnvRow) {
 			}
 		}
 	}
+	w.cert(ctx, a, e, base, where)
 	loop := "off"
 	if v.CrashLoop {
 		loop = "on"
@@ -415,4 +416,53 @@ func (w *watcher) workflows(ctx context.Context, apps []store.AppRow) {
 			w.s.Notify.SetState(ctx, key, strconv.FormatInt(newest, 10))
 		}
 	}
+}
+
+// cert announces a certificate that is about to expire, has expired or is not valid: once when it enters
+// each worse state (30 days, 7 days, expired or invalid), never repeatedly. A renewed certificate resets it.
+func (w *watcher) cert(ctx context.Context, a store.AppRow, e store.EnvRow, base notify.Event, where string) {
+	spec := parseSpec(e.Spec)
+	if health.CertURL(spec) == "" {
+		return
+	}
+	c, err := w.s.Store.CertFor(ctx, e.ID)
+	if err != nil || c == nil {
+		return
+	}
+	now := time.Now()
+	state := health.CertState(c, now)
+	key := "cert:" + a.ID + "/" + e.Env
+	cur, known := w.s.Notify.State(ctx, key)
+	if known && cur == state {
+		return
+	}
+	w.s.Notify.SetState(ctx, key, state)
+	if state == health.CertOK || state == health.CertNoHTTPS {
+		return
+	}
+	// A certificate that just became "unreachable" says nothing about the certificate: wait for a reading.
+	if state == health.CertProblem && c.NotAfter == nil {
+		return
+	}
+	ev := base
+	ev.Type = notify.CertExpiring
+	ev.Path = "/apps/" + a.ID + "/" + e.Env + "/monitoring"
+	ev.Details = map[string]string{"environment": where, "host": c.Host}
+	if c.NotAfter != nil {
+		ev.Details["expires"] = c.NotAfter.UTC().Format("2006-01-02")
+	}
+	switch state {
+	case health.CertExpired:
+		ev.Title = "The certificate of " + where + " has expired"
+		ev.Message = "Browsers will refuse to open " + c.Host + " until it is renewed."
+	case health.CertProblem:
+		ev.Title = "The certificate of " + where + " is not valid"
+		ev.Message = "Problem: " + c.Problem + "."
+	default:
+		days := health.DaysLeft(c, now)
+		ev.Title = fmt.Sprintf("The certificate of %s expires in %d days", where, days)
+		ev.Message = "Renew it before then. Issuer: " + c.Issuer + "."
+	}
+	ev.Key = "cert:" + a.ID + "/" + e.Env + ":" + state
+	w.s.Notify.Emit(ctx, ev)
 }
