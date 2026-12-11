@@ -19,7 +19,20 @@ import (
 const (
 	ActLogs    = "logs"
 	ActRestart = "restart"
+	ActMigrate = "migrate"
+	ActSeed    = "seed"
 )
+
+// Job is a command the agent may run for a service on the server's request. The server only names the job
+// (migrate or seed); what runs is written here. It runs in a throwaway container made from the image,
+// environment, network and mounts of the running service, like `docker compose run --rm`.
+type Job struct {
+	Name       string        `yaml:"name"`    // migrate or seed
+	Service    string        `yaml:"service"` // the compose service whose image and settings it borrows
+	Command    []string      `yaml:"command"` // arguments, never a shell string
+	Entrypoint []string      `yaml:"entrypoint"`
+	Timeout    time.Duration `yaml:"timeout"` // default 10m, at most 1h
+}
 
 // Allow permits actions on listed services of one compose project.
 type Allow struct {
@@ -28,6 +41,9 @@ type Allow struct {
 	Actions        []string `yaml:"actions"`
 	// HealthURLs lists the exact URLs the server may ask this agent to probe.
 	HealthURLs []string `yaml:"health_urls"`
+	// Jobs are the migrate and seed commands for services of this project. A job also needs the matching
+	// action (migrate, seed) in Actions.
+	Jobs []Job `yaml:"jobs"`
 }
 
 // Limits protect the host and the server.
@@ -119,8 +135,22 @@ func (c Config) validate() error {
 			return fmt.Errorf("allow entry without compose_project")
 		}
 		for _, act := range a.Actions {
-			if act != ActLogs && act != ActRestart {
-				return fmt.Errorf("unknown action %q in allow (only logs, restart)", act)
+			if act != ActLogs && act != ActRestart && act != ActMigrate && act != ActSeed {
+				return fmt.Errorf("unknown action %q in allow (only logs, restart, migrate, seed)", act)
+			}
+		}
+		for _, j := range a.Jobs {
+			if j.Name != ActMigrate && j.Name != ActSeed {
+				return fmt.Errorf("job %q in %s: name must be migrate or seed", j.Name, a.ComposeProject)
+			}
+			if j.Service == "" || !contains(a.Services, j.Service) {
+				return fmt.Errorf("job %s in %s: service must be one of the allowed services", j.Name, a.ComposeProject)
+			}
+			if len(j.Command) == 0 && len(j.Entrypoint) == 0 {
+				return fmt.Errorf("job %s in %s: command is required", j.Name, a.ComposeProject)
+			}
+			if j.Timeout < 0 || j.Timeout > time.Hour {
+				return fmt.Errorf("job %s in %s: timeout must be at most 1h", j.Name, a.ComposeProject)
 			}
 		}
 	}
@@ -150,6 +180,27 @@ func (c Config) Allowed(action, project, service string) bool {
 		}
 	}
 	return false
+}
+
+// FindJob returns the configured job when its action is allowed for the service.
+func (c Config) FindJob(name, project, service string) (Job, bool) {
+	if !c.Allowed(name, project, service) {
+		return Job{}, false
+	}
+	for _, a := range c.Allow {
+		if a.ComposeProject != project {
+			continue
+		}
+		for _, j := range a.Jobs {
+			if j.Name == name && j.Service == service {
+				if j.Timeout == 0 {
+					j.Timeout = 10 * time.Minute
+				}
+				return j, true
+			}
+		}
+	}
+	return Job{}, false
 }
 
 // Visible reports whether the service appears in snapshots at all.
@@ -182,7 +233,12 @@ func (c Config) Digest() string {
 		sort.Strings(s)
 		sort.Strings(ac)
 		sort.Strings(h)
-		parts = append(parts, a.ComposeProject+"|"+strings.Join(s, ",")+"|"+strings.Join(ac, ",")+"|"+strings.Join(h, ","))
+		var jn []string
+		for _, j := range a.Jobs {
+			jn = append(jn, j.Name+":"+j.Service)
+		}
+		sort.Strings(jn)
+		parts = append(parts, a.ComposeProject+"|"+strings.Join(s, ",")+"|"+strings.Join(ac, ",")+"|"+strings.Join(h, ",")+"|"+strings.Join(jn, ","))
 	}
 	sort.Strings(parts)
 	sum := sha256.Sum256([]byte(strings.Join(parts, "\n")))

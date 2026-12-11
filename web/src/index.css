@@ -1,59 +1,122 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 @import "tailwindcss";
 
+/*
+  Helmsman v3 tokens (docs/design-system.md).
+  Quiet surfaces, loud status. One accent for the single action on a page and the current selection.
+  Orange means production and nothing else. Dark is the default; [data-theme="light"] swaps every value.
+*/
 :root {
-  --background: #000000;
-  --foreground: #f4f4f5;
-  --muted: #a1a1aa;
-  --muted-foreground: #71717a;
-  --border: rgba(255, 255, 255, 0.08);
-  --input: #121215;
-  --card: #0a0a0d;
-  --card-foreground: #ffffff;
-  --card-hover: #121216;
-  --popover: #0a0a0d;
-  --popover-foreground: #ffffff;
-  --primary: #ffffff;
-  --primary-foreground: #000000;
-  --accent: #18181c;
-  --accent-foreground: #ffffff;
-  --ring: #ffffff;
-
-  --rail: #050507;
-  --rail-border: rgba(255, 255, 255, 0.06);
-  --terminal: #060608;
+  --canvas: #0b0c10;
+  --surface-0: #08090c;
+  --surface-1: #111318;
+  --surface-2: #161920;
+  --surface-3: #1c1f27;
+  --fg: #eceef3;
+  --text-muted: #a0a6b3;
+  --text-subtle: #858b99;
+  --text-faint: #5c6270;
+  --line: rgba(255, 255, 255, 0.06);
+  --line-strong: rgba(255, 255, 255, 0.12);
+  --accent: #5e7bff;
+  --accent-fg: #ffffff;
+  --healthy: #3fcf8e;
+  --degraded: #e8c547;
+  --down: #f2555a;
+  --prod: #ff8b3d;
+  --info: #6cb6ff;
+  --shadow-raised: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-overlay: 0 16px 48px rgba(0, 0, 0, 0.55);
+  --terminal: #08090c;
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-card-hover: var(--card-hover);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-ring: var(--ring);
+:root[data-theme="light"] {
+  --canvas: #f7f8fa;
+  --surface-0: #eceef2;
+  --surface-1: #ffffff;
+  --surface-2: #f3f4f7;
+  --surface-3: #eceef2;
+  --fg: #14161c;
+  --text-muted: #4f5563;
+  --text-subtle: #646a78;
+  --text-faint: #8a90a0;
+  --line: rgba(20, 22, 28, 0.08);
+  --line-strong: rgba(20, 22, 28, 0.16);
+  --accent: #3d5cf5;
+  --accent-fg: #ffffff;
+  --healthy: #1a9d63;
+  --degraded: #b38600;
+  --down: #d9363e;
+  --prod: #e8691b;
+  --info: #1e6fd0;
+  --shadow-raised: 0 1px 2px rgba(20, 22, 28, 0.06), 0 4px 16px rgba(20, 22, 28, 0.05);
+  --shadow-overlay: 0 12px 40px rgba(20, 22, 28, 0.16);
+  --terminal: #0f1116;
+  color-scheme: light;
+}
 
-  --color-rail: var(--rail);
-  --color-rail-border: var(--rail-border);
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: var(--canvas);
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-fg: var(--fg);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-healthy: var(--healthy);
+  --color-degraded: var(--degraded);
+  --color-down: var(--down);
+  --color-prod: var(--prod);
   --color-terminal: var(--terminal);
 
-  /* Motion: short and quiet. A page fades up a few pixels, a popover opens from its corner, a panel fades. */
-  --animate-page-in: page-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-fade-in: fade-in 160ms ease-out both;
-  --animate-pop-in: pop-in 130ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  /* Older class names keep working: the grey scale and the status hues resolve to the tokens, so both themes reach every page. */
+  --color-zinc-100: var(--fg);
+  --color-zinc-200: var(--fg);
+  --color-zinc-300: var(--text-muted);
+  --color-zinc-400: var(--text-muted);
+  --color-zinc-500: var(--text-subtle);
+  --color-zinc-600: var(--text-faint);
+  --color-zinc-700: var(--line-strong);
+  --color-zinc-800: var(--surface-3);
+  --color-zinc-900: var(--surface-2);
+
+  --color-rose-200: var(--down);
+  --color-rose-300: var(--down);
+  --color-rose-400: var(--down);
+  --color-rose-500: var(--down);
+  --color-emerald-300: var(--healthy);
+  --color-emerald-400: var(--healthy);
+  --color-emerald-500: var(--healthy);
+  --color-amber-200: var(--degraded);
+  --color-amber-300: var(--degraded);
+  --color-amber-400: var(--degraded);
+  --color-amber-500: var(--degraded);
+  --color-sky-300: var(--accent);
+  --color-sky-400: var(--accent);
+  --color-sky-500: var(--accent);
+  --color-cyan-300: var(--info);
+  --color-cyan-500: var(--info);
+  --color-indigo-300: var(--accent);
+  --color-indigo-500: var(--accent);
+
+  --animate-page-in: page-in 420ms cubic-bezier(0.22, 1.2, 0.36, 1) both;
+  --animate-fade-in: fade-in 180ms ease-out both;
+  --animate-pop-in: pop-in 200ms cubic-bezier(0.34, 1.45, 0.64, 1) both;
+  --animate-live: live 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  --animate-flash: flash 800ms ease-out 1;
+  --animate-spin-step: spin 0.9s linear infinite;
 
   @keyframes page-in {
     from {
       opacity: 0;
-      transform: translateY(6px);
+      transform: translateY(8px);
     }
     to {
       opacity: 1;
@@ -71,48 +134,89 @@
   @keyframes pop-in {
     from {
       opacity: 0;
-      transform: translateY(-4px) scale(0.98);
+      transform: translateY(-4px) scale(0.96);
     }
     to {
       opacity: 1;
       transform: none;
     }
   }
+  /* The ring on a live dot: it runs only while the thing it marks is live. */
+  @keyframes live {
+    0% {
+      box-shadow: 0 0 0 0 var(--ring-color, currentColor);
+    }
+    70%,
+    100% {
+      box-shadow: 0 0 0 6px transparent;
+    }
+  }
+  /* One ring when a status changes, then it settles. */
+  @keyframes flash {
+    0% {
+      box-shadow: 0 0 0 0 var(--ring-color, currentColor);
+    }
+    100% {
+      box-shadow: 0 0 0 10px transparent;
+    }
+  }
+}
+
+html {
+  background: var(--canvas);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-  font-size: 15px;
-  line-height: 1.55;
-  letter-spacing: -0.011em;
+  background: var(--canvas);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
+  letter-spacing: -0.006em;
+  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Minimal dark scrollbar */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--line-strong);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.32);
+  background: var(--text-faint);
 }
 
-/* Monospace font utility for system metadata */
+/* Numbers hold their width when they change. */
+.tnum,
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
 .font-mono-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--font-mono);
 }
 
-/* Anyone who asks their system for less motion gets none. */
+/* Production is a place: a 2px orange rule over the page. */
+.prod-rule {
+  box-shadow: inset 0 2px 0 var(--prod);
+}
+
+/* Anyone who asks their system for less motion gets none, and nothing loops. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -122,4 +226,40 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* A switch drawn over a visually hidden checkbox: the checkbox keeps its role and keyboard behavior. */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 28px;
+  height: 16px;
+  flex: none;
+  border-radius: 9999px;
+  background: var(--surface-3);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: background-color 200ms;
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: var(--text-muted);
+  transition: transform 220ms cubic-bezier(0.34, 1.45, 0.64, 1), background-color 200ms;
+}
+input:checked + .switch {
+  background: var(--accent);
+  box-shadow: none;
+}
+input:checked + .switch::after {
+  transform: translateX(12px);
+  background: #fff;
+}
+input:focus-visible + .switch {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }

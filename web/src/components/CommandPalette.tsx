@@ -127,7 +127,7 @@ function CommandPaletteModal({ onClose }: { onClose: () => void }) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg animate-pop-in overflow-hidden rounded-xl bg-[#0c0c10] shadow-2xl"
+        className="w-full max-w-lg animate-pop-in overflow-hidden rounded-xl bg-surface-0 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 px-4 py-3 border-b border-zinc-900/80">
@@ -165,8 +165,8 @@ function CommandPaletteModal({ onClose }: { onClose: () => void }) {
                   onMouseEnter={() => setSelectedIndex(idx)}
                   className={`flex items-center gap-3 rounded-lg px-3 py-2 text-xs cursor-pointer select-none transition-colors ${
                     isSelected
-                      ? "bg-[#1a1a24] text-white"
-                      : "text-zinc-400 hover:bg-[#121218] hover:text-zinc-200"
+                      ? "bg-surface-3 text-fg"
+                      : "text-zinc-400 hover:bg-surface-2 hover:text-zinc-200"
                   }`}
                 >
                   <Icon className="size-4 text-zinc-400 shrink-0" strokeWidth={1.5} />

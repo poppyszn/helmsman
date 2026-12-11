@@ -28,7 +28,8 @@ const (
 var ErrDockerDown = errors.New("docker unavailable")
 
 // Docker is a deliberately tiny client. It exposes only the calls the agent needs:
-// list, inspect, logs, restart and events. There is no exec, create or generic passthrough.
+// list, inspect, logs, restart and events, plus creating a throwaway container for a job that the
+// agent's own config defines (jobs.go). There is no exec and no generic passthrough.
 type Docker struct {
 	hc *http.Client
 }
@@ -92,6 +93,7 @@ func (d *Docker) Version(ctx context.Context) (string, error) {
 
 type inspect struct {
 	ID           string `json:"Id"`
+	Image        string `json:"Image"`
 	RestartCount int
 	State        struct {
 		Status    string
@@ -99,12 +101,20 @@ type inspect struct {
 		Health    *struct{ Status string }
 	}
 	Config struct {
-		Image  string
-		Labels map[string]string
-		Tty    bool
+		Image      string
+		Labels     map[string]string
+		Tty        bool
+		Env        []string
+		Entrypoint []string
+		WorkingDir string
+		User       string
 	}
 	HostConfig struct {
-		LogConfig struct{ Type string }
+		LogConfig   struct{ Type string }
+		NetworkMode string
+		Binds       []string
+		Mounts      []json.RawMessage
+		ExtraHosts  []string
 	}
 }
 

@@ -17,6 +17,7 @@ An index of every page, by what you are trying to do. If you are new, read the [
 | Page | What it covers |
 |---|---|
 | [catalog.md](catalog.md) | Every field of `apps.yaml`: apps, environments, tags, links, approval, health, workflows |
+| [monitoring.md](monitoring.md) | Uptime and response time, outages, TLS certificate expiry, error counts |
 | [notifications.md](notifications.md) | Channels, events, scopes, SMTP, webhook signing |
 | [logs.md](logs.md) | Log history with Loki and Alloy, nginx and browser (Faro) logs, filters, sample configs in `examples/logs` |
 

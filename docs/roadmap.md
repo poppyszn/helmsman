@@ -23,6 +23,7 @@ Notifications already go to email and webhooks ([notifications.md](notifications
 | Sentry, Grafana, Uptime Kuma links | Considering | Already possible as **Tools** links and per-app quick links. Deeper integration (show open issues or firing alerts on the app page) needs a read token per tool and a decision on where those tokens live. |
 | Jira or Linear | Parked | Creating tickets from failed deploys. Low demand so far; webhooks cover it for teams that want it. |
 | Mail viewer (Mailpit) | Parked | A Mail page for development environments was built and removed. Not needed for now; the design (native page, sandboxed HTML, read through the agent or a direct URL) is in the pull request history. |
+| Browser errors in the portal | Considering | Faro and Alloy already send browser logs to Loki and the Logs tab shows them (see [logs.md](logs.md)). Next: count browser exceptions per app like server errors (Monitoring tab, `env.error_spike`), group them by masked message, and give the Faro snippet and Alloy setup from the Integrations page so a new app is one copy and paste. Counts and masked messages only, as for server errors. |
 
 ## Adoption and setup
 
@@ -32,6 +33,23 @@ Notifications already go to email and webhooks ([notifications.md](notifications
 | Per-organization repository template | In progress | [`templates/control-repo`](../templates/control-repo/README.md) is the portal's compose file, catalog, deploy workflow and a catalog check (`server catalog-check`). Still to add: each host's agent files, log history and backups in the template. |
 | Workflow detection | Considering | Use the GitHub App to list an app repository's workflows and suggest the deploy and migrate ones. |
 | UI-managed catalog | Considering | Let admins edit the catalog in the interface, stored in the database, as an alternative to the reviewed YAML file. Trade-off: easier for many apps, harder to review. |
+
+## Running jobs and installing
+
+Migrations and seeds run through GitHub Actions today. Teams on GitOps or Kubernetes need other ways, and a new install should need fewer outside pieces. Each environment would pick a runner in the catalog, `migrate: { via: github | agent | webhook | kubernetes }`, with `github` the default.
+
+| Item | Status | Why and notes |
+|---|---|---|
+| Agent runner | Built | Catalog `runner: agent` runs the migrate and seed jobs from the agent's own `agent.yaml` (see [catalog.md](catalog.md#running-migrations-and-seeds-on-the-host)). Still to do: live output while the job runs, and cancel. |
+| Webhook runner | Planned | A signed POST to any URL (Argo Workflows events, Tekton, other CI) and a completion callback. The generic route for GitOps setups. |
+| Kubernetes runner | Considering | An in-cluster agent creates a Job from a template defined ahead of time (for example from a CronJob), with a narrow ServiceAccount, and follows its status and logs. With ArgoCD, migrations often belong in a PreSync hook Job, so Helmsman would then only show that Job's status. |
+| GitHub App by manifest | Planned | One click on the setup page creates the GitHub App with the right permissions and stores its keys. Replaces the hardest manual step. |
+| First run setup wizard | Planned | Builds on the setup check page: generates secrets, then checks the database, GitHub, agent and catalog in order. |
+| One command install | Planned | `helmsman init` writes `.env` with generated secrets next to a single compose file. |
+| Built in HTTPS | Considering | Automatic certificates in the server so a separate Caddy or nginx is optional. |
+| One line agent join | Planned | A copy and paste command on the Agents page, building on the agent install files. |
+
+Suggested order: GitHub App by manifest and the wizard, then the agent runner, the webhook runner and the Kubernetes runner.
 
 ## Operations
 

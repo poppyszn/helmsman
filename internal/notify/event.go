@@ -26,6 +26,8 @@ const (
 	EnvDegraded        = "env.degraded"
 	EnvRecovered       = "env.recovered"
 	EnvCrashLoop       = "env.crash_loop"
+	EnvErrorSpike      = "env.error_spike"
+	CertExpiring       = "cert.expiring"
 	AgentOffline       = "agent.offline"
 	AgentOnline        = "agent.online"
 )
@@ -44,6 +46,8 @@ var Types = []Type{
 	{EnvDegraded, "Uptime", "An environment became slow or unhealthy", false},
 	{EnvRecovered, "Uptime", "An environment recovered", false},
 	{EnvCrashLoop, "Uptime", "A container is crash looping", true},
+	{EnvErrorSpike, "Monitoring", "An environment is logging many errors", true},
+	{CertExpiring, "Monitoring", "A TLS certificate is about to expire (or is invalid)", true},
 	{AgentOffline, "Uptime", "An agent (a host) went offline", true},
 	{AgentOnline, "Uptime", "An agent came back online", false},
 	{DeployStarted, "Deployments", "A deployment started", false},

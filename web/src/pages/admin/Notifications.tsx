@@ -18,7 +18,7 @@ function Select({ label, value, onChange, children }: { label: string; value: st
   return (
     <label className="block text-xs font-mono text-zinc-400">
       {label}
-      <select className="mt-1.5 h-9 w-full rounded-md bg-black px-3 text-xs text-zinc-100" value={value} onChange={(e) => onChange(e.target.value)}>
+      <select className="mt-1.5 h-9 w-full rounded-md bg-canvas px-3 text-xs text-zinc-100" value={value} onChange={(e) => onChange(e.target.value)}>
         {children}
       </select>
     </label>
@@ -74,12 +74,12 @@ function SmtpCard({ smtp, hasEmailChannels }: { smtp: SmtpStatus; hasEmailChanne
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl px-6 py-4 text-left transition-colors hover:bg-[#101014] cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
+        className="flex w-full flex-wrap items-center justify-between gap-3 rounded-xl px-6 py-4 text-left transition-colors hover:bg-surface-2 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400"
       >
         <span className="flex items-center gap-3">
           <Mail className="size-5 text-zinc-400" strokeWidth={1.5} />
           <span>
-            <span className="block text-base font-semibold text-white">Mail server (SMTP)</span>
+            <span className="block text-base font-semibold text-fg">Mail server (SMTP)</span>
             <span className="block text-sm text-zinc-400">Needed only for email channels.</span>
           </span>
         </span>
@@ -100,12 +100,12 @@ function SmtpCard({ smtp, hasEmailChannels }: { smtp: SmtpStatus; hasEmailChanne
       >
         <label className="block text-xs font-mono text-zinc-400">
           Server
-          <Input className="mt-1.5 bg-black" placeholder="smtp.example.com" value={f.host} onChange={(e) => setF({ ...f, host: e.target.value })} autoComplete="off" />
+          <Input className="mt-1.5 bg-canvas" placeholder="smtp.example.com" value={f.host} onChange={(e) => setF({ ...f, host: e.target.value })} autoComplete="off" />
         </label>
         <div className="grid grid-cols-2 gap-3.5">
           <label className="block text-xs font-mono text-zinc-400">
             Port
-            <Input className="mt-1.5 bg-black" placeholder="587" inputMode="numeric" value={f.port} onChange={(e) => setF({ ...f, port: e.target.value })} />
+            <Input className="mt-1.5 bg-canvas" placeholder="587" inputMode="numeric" value={f.port} onChange={(e) => setF({ ...f, port: e.target.value })} />
           </label>
           <Select label="Connection" value={f.security} onChange={(v) => setF({ ...f, security: v as SmtpStatus["security"] })}>
             <option value="starttls">STARTTLS (587)</option>
@@ -115,24 +115,24 @@ function SmtpCard({ smtp, hasEmailChannels }: { smtp: SmtpStatus; hasEmailChanne
         </div>
         <label className="block text-xs font-mono text-zinc-400">
           Username <span className="text-zinc-600">(if the server asks for a login)</span>
-          <Input className="mt-1.5 bg-black" value={f.user} onChange={(e) => setF({ ...f, user: e.target.value })} autoComplete="off" />
+          <Input className="mt-1.5 bg-canvas" value={f.user} onChange={(e) => setF({ ...f, user: e.target.value })} autoComplete="off" />
         </label>
         <label className="block text-xs font-mono text-zinc-400">
           Password
           {smtp.has_password && !changePw ? (
-            <div className="mt-1.5 flex h-9 items-center justify-between rounded-md bg-black px-3 text-xs text-zinc-500">
+            <div className="mt-1.5 flex h-9 items-center justify-between rounded-md bg-canvas px-3 text-xs text-zinc-500">
               saved
               <button type="button" onClick={() => setChangePw(true)} className="cursor-pointer text-sky-400 hover:text-sky-300">
                 change
               </button>
             </div>
           ) : (
-            <Input type="password" className="mt-1.5 bg-black" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
+            <Input type="password" className="mt-1.5 bg-canvas" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
           )}
         </label>
         <label className="block text-xs font-mono text-zinc-400 sm:col-span-2">
           Send from
-          <Input className="mt-1.5 bg-black" placeholder="Helmsman <helmsman@example.com>" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} />
+          <Input className="mt-1.5 bg-canvas" placeholder="Helmsman <helmsman@example.com>" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} />
         </label>
         <div className="flex flex-wrap items-center gap-2.5 sm:col-span-2">
           <Button type="submit" disabled={busy || !f.host || !f.from}>
@@ -141,7 +141,7 @@ function SmtpCard({ smtp, hasEmailChannels }: { smtp: SmtpStatus; hasEmailChanne
           </Button>
           {smtp.configured && (
             <>
-              <Input className="w-64 bg-black" type="email" placeholder="send a test to you@example.com" aria-label="Send a test email to" value={to} onChange={(e) => setTo(e.target.value)} />
+              <Input className="w-64 bg-canvas" type="email" placeholder="send a test to you@example.com" aria-label="Send a test email to" value={to} onChange={(e) => setTo(e.target.value)} />
               <Button type="button" variant="secondary" disabled={busy || !to} onClick={() => test.mutate()}>
                 {test.isPending && <Loader2 className="size-3.5 animate-spin" strokeWidth={2} />}
                 Send test email
@@ -197,7 +197,7 @@ function ChannelForm({ types, draft, onDone }: { types: NotifyEventType[]; draft
 
   return (
     <form
-      className="grid animate-fade-in gap-3.5 rounded-lg bg-[#101014] p-5 sm:grid-cols-2"
+      className="grid animate-fade-in gap-3.5 rounded-lg bg-surface-2 p-5 sm:grid-cols-2"
       aria-label={editing ? "Edit channel" : "New channel"}
       onSubmit={(e) => {
         e.preventDefault();
@@ -209,7 +209,7 @@ function ChannelForm({ types, draft, onDone }: { types: NotifyEventType[]; draft
     >
       <label className="block text-xs font-mono text-zinc-400">
         Name
-        <Input className="mt-1.5 bg-black" placeholder="On-call email" value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} />
+        <Input className="mt-1.5 bg-canvas" placeholder="On-call email" value={d.name} onChange={(e) => setD({ ...d, name: e.target.value })} />
       </label>
       <Select label="Type" value={d.kind} onChange={(v) => !editing && setD({ ...d, kind: v as Draft["kind"] })}>
         <option value="email">Email</option>
@@ -218,17 +218,17 @@ function ChannelForm({ types, draft, onDone }: { types: NotifyEventType[]; draft
       {d.kind === "email" ? (
         <label className="block text-xs font-mono text-zinc-400 sm:col-span-2">
           Recipients <span className="text-zinc-600">(separate with commas or new lines, up to 20)</span>
-          <Input className="mt-1.5 bg-black" placeholder="oncall@example.com, lead@example.com" value={d.to} onChange={(e) => setD({ ...d, to: e.target.value })} />
+          <Input className="mt-1.5 bg-canvas" placeholder="oncall@example.com, lead@example.com" value={d.to} onChange={(e) => setD({ ...d, to: e.target.value })} />
         </label>
       ) : (
         <>
           <label className="block text-xs font-mono text-zinc-400 sm:col-span-2">
             Webhook address
-            <Input className="mt-1.5 bg-black" placeholder="https://hooks.example.com/helmsman" value={d.url} onChange={(e) => setD({ ...d, url: e.target.value })} />
+            <Input className="mt-1.5 bg-canvas" placeholder="https://hooks.example.com/helmsman" value={d.url} onChange={(e) => setD({ ...d, url: e.target.value })} />
           </label>
           <label className="block text-xs font-mono text-zinc-400 sm:col-span-2">
             Signing secret <span className="text-zinc-600">({editing ? "leave empty to keep the current one" : "leave empty to generate one"})</span>
-            <Input className="mt-1.5 bg-black" type="password" autoComplete="new-password" value={d.secret} onChange={(e) => setD({ ...d, secret: e.target.value })} />
+            <Input className="mt-1.5 bg-canvas" type="password" autoComplete="new-password" value={d.secret} onChange={(e) => setD({ ...d, secret: e.target.value })} />
           </label>
         </>
       )}
@@ -255,7 +255,7 @@ function ChannelForm({ types, draft, onDone }: { types: NotifyEventType[]; draft
           </label>
         </div>
         {appsMode === "some" && (
-          <div className="grid max-h-44 gap-1.5 overflow-auto rounded-lg bg-black p-3 sm:grid-cols-2">
+          <div className="grid max-h-44 gap-1.5 overflow-auto rounded-lg bg-canvas p-3 sm:grid-cols-2">
             {apps.map((a) => (
               <label key={a.id} className="flex items-center gap-2 text-sm text-zinc-300">
                 <input type="checkbox" className="size-4 accent-sky-400" checked={d.apps.includes(a.id)} onChange={() => setD({ ...d, apps: pick(d.apps, a.id) })} />
@@ -280,7 +280,7 @@ function ChannelForm({ types, draft, onDone }: { types: NotifyEventType[]; draft
           </label>
         </div>
         {envsMode === "some" && (
-          <div className="flex flex-wrap gap-x-5 gap-y-1.5 rounded-lg bg-black p-3">
+          <div className="flex flex-wrap gap-x-5 gap-y-1.5 rounded-lg bg-canvas p-3">
             {envNames.map((n) => (
               <label key={n} className="flex items-center gap-2 text-sm text-zinc-300">
                 <input type="checkbox" className="size-4 accent-sky-400" checked={d.envs.includes(n)} onChange={() => setD({ ...d, envs: pick(d.envs, n) })} />
@@ -297,7 +297,7 @@ function ChannelForm({ types, draft, onDone }: { types: NotifyEventType[]; draft
         <div className="space-y-3">
           {[...new Set(types.map((t) => t.group))].map((g) => (
             <div key={g}>
-              <div className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-zinc-500">{g}</div>
+              <div className="mb-1.5 text-xs font-semibold text-zinc-500">{g}</div>
               <div className="grid gap-2 sm:grid-cols-2">
                 {types
                   .filter((t) => t.group === g)
@@ -351,7 +351,7 @@ function ChannelRow({ c, types, onEdit }: { c: NotifyChannel; types: NotifyEvent
     <li className="space-y-2.5 px-5 py-4" aria-label={`Channel ${c.name}`}>
       <div className="flex flex-wrap items-center gap-3">
         {c.kind === "email" ? <Mail className="size-4 text-zinc-400" strokeWidth={1.5} /> : <Webhook className="size-4 text-zinc-400" strokeWidth={1.5} />}
-        <span className="text-sm font-semibold text-white">{c.name}</span>
+        <span className="text-sm font-semibold text-fg">{c.name}</span>
         {!c.enabled && <Badge tone="default">off</Badge>}
         <span className="text-xs font-mono text-zinc-500">{[c.apps.length ? `apps: ${c.apps.join(", ")}` : "all apps", c.envs.length ? `environments: ${c.envs.join(", ")}` : "all environments", c.tier === "all" ? "" : scopeLabel[c.tier]].filter(Boolean).join(" · ")}</span>
         <div className="ml-auto flex gap-2">
@@ -370,7 +370,7 @@ function ChannelRow({ c, types, onEdit }: { c: NotifyChannel; types: NotifyEvent
       <div className="break-all font-mono text-xs text-zinc-400">{c.kind === "email" ? (c.to ?? []).join(", ") : c.url}</div>
       <div className="flex flex-wrap gap-1.5">
         {c.events.map((e) => (
-          <span key={e} className="rounded bg-[#141418] px-2 py-0.5 text-xs text-zinc-300">
+          <span key={e} className="rounded bg-surface-3 px-2 py-0.5 text-xs text-zinc-300">
             {label(e)}
           </span>
         ))}
@@ -408,7 +408,7 @@ export default function Notifications() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Notifications</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Notifications</h1>
           <p className="mt-1 max-w-2xl text-sm text-zinc-400">
             Tell people when something needs them: a failed deployment or migration, an environment that went down, a crash loop, a production run waiting for approval, an agent that went offline. Notifications go to email recipients or a webhook, and
             never contain log text.
@@ -438,7 +438,7 @@ export default function Notifications() {
       </div>
 
       {secret && (
-        <Card className="space-y-3 bg-[#121218] p-5" role="status" aria-label="Signing secret">
+        <Card className="space-y-3 bg-surface-2 p-5" role="status" aria-label="Signing secret">
           <CopyBlock title="Webhook signing secret" hint="Shown once. Your receiver checks the X-Helmsman-Signature header with it: sha256=HMAC-SHA256(secret, timestamp + '.' + body), timestamp from X-Helmsman-Timestamp." text={secret} />
           <Button size="sm" variant="secondary" onClick={() => setSecret(null)}>
             I have saved it
@@ -459,7 +459,7 @@ export default function Notifications() {
       )}
 
       <Card className="p-0" aria-label="Channels">
-        <h2 className="px-5 pt-4 pb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">Channels</h2>
+        <h2 className="px-5 pt-4 pb-2 text-xs font-semibold text-zinc-400">Channels</h2>
         {channels.length === 0 ? (
           <p className="px-5 pb-5 text-sm text-zinc-500">No channel yet. Add an email channel or a webhook to start receiving notifications.</p>
         ) : (
@@ -482,7 +482,7 @@ export default function Notifications() {
       <SmtpCard key={smtp.host + smtp.port + smtp.from + smtp.user} smtp={smtp} hasEmailChannels={channels.some((c) => c.kind === "email")} />
 
       <Card className="p-0" aria-label="Recent deliveries">
-        <h2 className="px-5 pt-4 pb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">Recent deliveries</h2>
+        <h2 className="px-5 pt-4 pb-2 text-xs font-semibold text-zinc-400">Recent deliveries</h2>
         {deliveries.length === 0 ? (
           <p className="px-5 pb-5 text-sm text-zinc-500">Nothing has been sent yet. A failed send is retried up to four times.</p>
         ) : (

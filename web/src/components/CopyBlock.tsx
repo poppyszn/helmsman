@@ -9,7 +9,7 @@ export function CopyBlock({ title, hint, text }: { title: string; hint?: string;
     <div>
       <div className="mb-1.5 flex items-center justify-between gap-3">
         <div>
-          <div className="text-sm font-semibold text-white">{title}</div>
+          <div className="text-sm font-semibold text-fg">{title}</div>
           {hint && <div className="text-xs text-zinc-400">{hint}</div>}
         </div>
         <Button
@@ -25,7 +25,7 @@ export function CopyBlock({ title, hint, text }: { title: string; hint?: string;
           <span>{copied ? "Copied" : "Copy"}</span>
         </Button>
       </div>
-      <pre className="max-h-72 overflow-auto rounded-lg bg-[#060608] p-3 text-xs font-mono leading-relaxed text-zinc-300 whitespace-pre-wrap break-all">{text}</pre>
+      <pre className="max-h-72 overflow-auto rounded-lg bg-surface-0 p-3 text-xs font-mono leading-relaxed text-zinc-300 whitespace-pre-wrap break-all">{text}</pre>
     </div>
   );
 }

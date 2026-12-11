@@ -240,3 +240,31 @@ func (h *Hub) Probe(ctx context.Context, agentID string, chk protocol.HealthChec
 		return protocol.HealthResult{}, ctx.Err()
 	}
 }
+
+// RunJob asks the agent to run one of its configured jobs and waits for it to end, up to wait.
+// The agent decides what the job runs; the request only names it.
+func (h *Hub) RunJob(ctx context.Context, agentID string, req protocol.JobRequest, wait time.Duration) (protocol.JobResult, error) {
+	c, err := h.conn(agentID)
+	if err != nil {
+		return protocol.JobResult{}, err
+	}
+	req.RequestID = protocol.NewID()
+	ch := make(chan protocol.JobResult, 1)
+	c.mu.Lock()
+	c.jobs[req.RequestID] = ch
+	c.mu.Unlock()
+	defer func() { c.mu.Lock(); delete(c.jobs, req.RequestID); c.mu.Unlock() }()
+	if err := c.send(protocol.TypeJobRequest, req); err != nil {
+		return protocol.JobResult{}, ErrOffline
+	}
+	select {
+	case r := <-ch:
+		return r, nil
+	case <-time.After(wait):
+		return protocol.JobResult{}, errors.New("the agent did not report the job's end in time")
+	case <-ctx.Done():
+		return protocol.JobResult{}, ctx.Err()
+	case <-c.ctx.Done():
+		return protocol.JobResult{}, ErrOffline
+	}
+}

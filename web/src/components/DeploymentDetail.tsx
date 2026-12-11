@@ -44,7 +44,7 @@ function JobCard({ base, job }: { base: string; job: RunJob }) {
     retry: false,
   });
   return (
-    <div className="rounded-lg bg-[#060608] p-3">
+    <div className="rounded-lg bg-surface-0 p-3">
       <div className="flex flex-wrap items-center gap-2 text-sm font-mono font-semibold text-zinc-100">
         <StepIcon status={job.status} conclusion={job.conclusion} />
         <span>{job.name}</span>
@@ -90,14 +90,14 @@ function JobLog({ text, truncated }: { text: string; truncated: boolean }) {
   const sections = parseJobLog(text);
   if (sections.length === 0) return <div className="text-xs font-mono text-zinc-500">the log is empty</div>;
   return (
-    <div className="max-h-[32rem] overflow-auto rounded-lg bg-black p-3 font-mono text-xs leading-relaxed">
+    <div className="max-h-[32rem] overflow-auto rounded-lg bg-canvas p-3 font-mono text-xs leading-relaxed">
       {truncated && <div className="mb-2 text-amber-300">(earlier output was cut; showing the end of the log)</div>}
       {sections.map((sec, i) =>
         sec.title === null ? (
           <Lines key={i} lines={sec.lines} />
         ) : (
           <details key={i} open={sec.hasError} className="group my-1">
-            <summary className={cn("flex cursor-pointer list-none items-center gap-1.5 py-0.5 select-none", sec.hasError ? "text-rose-300" : "text-zinc-200 hover:text-white")}>
+            <summary className={cn("flex cursor-pointer list-none items-center gap-1.5 py-0.5 select-none", sec.hasError ? "text-rose-300" : "text-zinc-200 hover:text-fg")}>
               <ChevronRight className="size-3.5 group-open:hidden" strokeWidth={1.5} />
               <ChevronDown className="hidden size-3.5 group-open:block" strokeWidth={1.5} />
               {sec.title}

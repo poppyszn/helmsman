@@ -65,6 +65,7 @@ type Conn struct {
 	mu      sync.Mutex
 	streams map[string]*Stream
 	actions map[string]chan protocol.ActionResult
+	jobs    map[string]chan protocol.JobResult
 	health  map[int64]chan protocol.HealthResult
 }
 
@@ -172,7 +173,7 @@ func (h *Hub) ServeWS(w http.ResponseWriter, r *http.Request) {
 	ws.SetReadLimit(4 << 20)
 	ctx, cancel := context.WithCancel(context.Background())
 	c := &Conn{h: h, AgentID: agent.ID, ws: ws, ctx: ctx, cancel: cancel, ConnectedAt: time.Now(),
-		streams: map[string]*Stream{}, actions: map[string]chan protocol.ActionResult{}, health: map[int64]chan protocol.HealthResult{}}
+		streams: map[string]*Stream{}, actions: map[string]chan protocol.ActionResult{}, jobs: map[string]chan protocol.JobResult{}, health: map[int64]chan protocol.HealthResult{}}
 	c.lastMsg.Store(time.Now().UnixNano())
 	defer func() {
 		cancel()
@@ -333,6 +334,19 @@ func (c *Conn) handle(env protocol.Envelope) {
 		if protocol.Unmarshal(env, &m) == nil {
 			c.mu.Lock()
 			ch := c.actions[m.RequestID]
+			c.mu.Unlock()
+			if ch != nil {
+				select {
+				case ch <- m:
+				default:
+				}
+			}
+		}
+	case protocol.TypeJobResult:
+		var m protocol.JobResult
+		if protocol.Unmarshal(env, &m) == nil {
+			c.mu.Lock()
+			ch := c.jobs[m.RequestID]
 			c.mu.Unlock()
 			if ch != nil {
 				select {

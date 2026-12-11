@@ -20,6 +20,7 @@ import (
 	"github.com/poppyszn/helmsman/internal/auth"
 	"github.com/poppyszn/helmsman/internal/catalog"
 	"github.com/poppyszn/helmsman/internal/config"
+	"github.com/poppyszn/helmsman/internal/errmon"
 	"github.com/poppyszn/helmsman/internal/gh"
 	"github.com/poppyszn/helmsman/internal/health"
 	"github.com/poppyszn/helmsman/internal/integrations"
@@ -82,10 +83,12 @@ func run(log *slog.Logger) error {
 	hub := agenthub.New(st, aw, log)
 	ghAPI := gh.NewClient(cfg.GitHubAppAPIURL, githubTokens(cfg, log))
 	actSvc := actions.New(st, ghAPI, aw, log)
+	actSvc.Jobs = hub
 	go actSvc.WatchRepos(ctx, 10*time.Minute)
 	go actSvc.Run(ctx)
 	checker := &health.Checker{St: st, Agents: hub, Log: log}
 	go checker.Run(ctx)
+	go checker.RunCerts(ctx)
 	go prune(ctx, st, log)
 
 	integ := integrations.New(st, cfg.EncryptionKey, integrations.EnvDefaults{URL: cfg.LokiURL, User: cfg.LokiUser, Password: cfg.LokiPassword})
@@ -99,6 +102,7 @@ func run(log *slog.Logger) error {
 		}
 	}
 	go notifySvc.Run(ctx)
+	go (&errmon.Scanner{St: st, Logs: hub, Notify: notifySvc, Log: log}).Run(ctx)
 	srv, err := api.New(api.Deps{Notify: notifySvc, ActionsPerMinute: cfg.ActionsPerMinute, LogOpensPerMinute: cfg.LogOpensPerMinute, Cfg: cfg, DB: st, Store: st, Audit: aw, Auth: authSvc, Catalog: cat, Hub: hub, Actions: actSvc, Logs: hub, Loki: integ, Integrations: integ, Log: log, UI: web.Dist()})
 	if err != nil {
 		return err

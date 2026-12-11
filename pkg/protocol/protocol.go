@@ -28,10 +28,19 @@ const (
 	TypeActionRequest = "action.request" // server -> agent
 	TypeActionResult  = "action.result"  // agent -> server
 	TypeError         = "error"          // either
+	TypeJobRequest    = "job.request"    // server -> agent
+	TypeJobResult     = "job.result"     // agent -> server
 )
 
 // Actions an agent can perform. There is deliberately no free-form command.
 const ActionRestart = "restart"
+
+// Jobs an agent can run. The command of a job is written in the agent's own agent.yaml; the server only
+// names the job, so it can never choose what runs on the host.
+const (
+	JobMigrate = "migrate"
+	JobSeed    = "seed"
+)
 
 // Limits shared by both sides.
 const (
@@ -254,4 +263,29 @@ type ErrorMsg struct {
 	Code      string `json:"code"`
 	Message   string `json:"message"`
 	RelatedID string `json:"related_id,omitempty"`
+}
+
+// JobRequest asks the agent to run one of its configured jobs for a service. Environment, RunID and
+// RequestedBy are handed to the job as HELMSMAN_* variables, like the inputs of the GitHub workflow.
+type JobRequest struct {
+	RequestID   string   `json:"request_id"`
+	Job         string   `json:"job"` // migrate or seed
+	Selector    Selector `json:"selector"`
+	Environment string   `json:"environment,omitempty"`
+	RunID       string   `json:"run_id,omitempty"`
+	RequestedBy string   `json:"requested_by,omitempty"`
+}
+
+// MaxJobOutput caps the output a job result may carry (the newest bytes are kept).
+const MaxJobOutput = 256 << 10
+
+// JobResult reports how a job ended. Output is the combined stdout and stderr of the job container.
+type JobResult struct {
+	RequestID  string `json:"request_id"`
+	Status     string `json:"status"` // ok, failed or denied
+	ExitCode   *int   `json:"exit_code,omitempty"`
+	Message    string `json:"message,omitempty"`
+	Output     string `json:"output,omitempty"`
+	Truncated  bool   `json:"truncated,omitempty"`
+	DurationMS int64  `json:"duration_ms,omitempty"`
 }

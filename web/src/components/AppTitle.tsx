@@ -19,7 +19,7 @@ export function AppTitle({ current, apps, env, tab }: { current: App; apps: App[
   useFocusItem(open, box);
 
   const siblings = apps.filter((a) => a.repo === current.repo).sort((a, b) => a.name.localeCompare(b.name));
-  const title = "text-2xl font-bold text-white tracking-tight";
+  const title = "text-2xl font-semibold tracking-tight";
   if (siblings.length < 2) return <h1 className={title}>{current.name}</h1>;
 
   const target = (a: App) => {
@@ -36,14 +36,14 @@ export function AppTitle({ current, apps, env, tab }: { current: App; apps: App[
           aria-haspopup="true"
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
-          className={`-ml-2.5 flex items-center gap-2 rounded-lg px-2.5 py-1 text-left tracking-tight transition-colors cursor-pointer hover:bg-[#121215] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 ${open ? "bg-[#121215]" : ""}`}
+          className={`-ml-2.5 flex items-center gap-2 rounded-lg px-2.5 py-1 text-left tracking-tight transition-colors cursor-pointer hover:bg-surface-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-zinc-400 ${open ? "bg-surface-2" : ""}`}
         >
           {current.name}
           <ChevronsUpDown className="size-4 text-zinc-500" strokeWidth={1.5} />
         </button>
       </h1>
       {open && (
-        <nav aria-label="Apps in this repository" onKeyDown={menuKeyDown} className="absolute left-0 z-20 mt-2 w-80 origin-top-left animate-pop-in rounded-xl bg-[#0c0c10] p-2 shadow-2xl">
+        <nav aria-label="Apps in this repository" onKeyDown={menuKeyDown} className="absolute left-0 z-20 mt-2 w-80 origin-top-left animate-pop-in rounded-xl bg-surface-0 p-2 shadow-2xl">
           <p className="px-2.5 pb-1.5 pt-1 text-xs font-mono text-zinc-500">
             {siblings.length} apps in <span className="text-zinc-300">{current.repo}</span>
           </p>
@@ -57,12 +57,12 @@ export function AppTitle({ current, apps, env, tab }: { current: App; apps: App[
                     data-menu-item
                     aria-current={isCurrent ? "page" : undefined}
                     onClick={() => setOpen(false)}
-                    className={`flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm focus:outline-none focus-visible:bg-[#141418] ${isCurrent ? "bg-[#1c1c22]" : "hover:bg-[#141418]"}`}
+                    className={`flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm focus:outline-none focus-visible:bg-surface-3 ${isCurrent ? "bg-surface-3" : "hover:bg-surface-3"}`}
                   >
                     <StatusBadge status={worstStatus(a.environments)} size="sm" showLabel={false} />
-                    <span className={`flex-1 truncate ${isCurrent ? "font-semibold text-white" : "text-zinc-300"}`}>{a.name}</span>
+                    <span className={`flex-1 truncate ${isCurrent ? "font-semibold text-fg" : "text-zinc-300"}`}>{a.name}</span>
                     {isCurrent ? (
-                      <Check className="size-3.5 text-white" strokeWidth={2} />
+                      <Check className="size-3.5 text-fg" strokeWidth={2} />
                     ) : (
                       <span className="font-mono text-xs text-zinc-500">{a.environments.map((e) => e.env).join(", ")}</span>
                     )}

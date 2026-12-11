@@ -2,8 +2,9 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { Anchor } from "lucide-react";
+import { motion } from "motion/react";
+import { spring } from "@/lib/motion";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { api, ApiError } from "@/lib/api";
 
@@ -72,16 +73,16 @@ function Breakglass() {
     }
   };
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-xl bg-[#0a0a0d] p-5 text-left">
+    <form onSubmit={submit} className="space-y-3 rounded-xl bg-surface-1 p-5 text-left">
       <p className="text-xs text-zinc-400 font-mono">Local admin sign-in. Every attempt is audited.</p>
       {err && <p role="alert" className="rounded-lg bg-rose-500/10 p-3 text-xs text-rose-300 font-mono">{err}</p>}
       <label className="block text-xs font-mono text-zinc-400">
         Password
-        <Input type="password" autoComplete="off" className="mt-1.5 bg-black" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <Input type="password" autoComplete="off" className="mt-1.5" value={password} onChange={(e) => setPassword(e.target.value)} />
       </label>
       <label className="block text-xs font-mono text-zinc-400">
         Authenticator code
-        <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} className="mt-1.5 bg-black font-mono" value={code} onChange={(e) => setCode(e.target.value)} />
+        <Input inputMode="numeric" autoComplete="one-time-code" maxLength={6} className="mt-1.5 font-mono" value={code} onChange={(e) => setCode(e.target.value)} />
       </label>
       <Button type="submit" variant="secondary" className="w-full" disabled={busy || !password || code.length !== 6}>
         Sign in
@@ -96,33 +97,38 @@ export default function Login() {
   const msg = message(params.get("error"), params.get("org"));
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-black px-4 font-sans antialiased">
-      <div className="w-full max-w-sm space-y-5 text-center">
-        <div className="space-y-2">
-          <Anchor className="size-7 text-white mx-auto mb-3" strokeWidth={2} />
-          <h1 className="text-xl font-bold tracking-tight text-white">Helmsman</h1>
-          <p className="text-xs text-zinc-400">Internal Developer Portal</p>
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-canvas px-6 font-sans antialiased">
+      {/* One soft accent glow behind the form: depth without decoration */}
+      <div aria-hidden className="pointer-events-none absolute -top-40 left-1/2 h-96 w-[720px] -translate-x-1/2 rounded-full opacity-30 blur-3xl" style={{ background: "radial-gradient(closest-side, var(--accent), transparent)" }} />
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={spring.page} className="relative w-full max-w-sm space-y-7">
+        <div className="flex items-center gap-2.5">
+          <Anchor className="size-7" strokeWidth={2} aria-label="Helmsman" />
+          <span className="text-lg font-semibold tracking-tight">Helmsman</span>
         </div>
 
-        <Card className="p-6 space-y-4 bg-[#0a0a0d]">
-          {msg && (
-            <div
-              role="alert"
-              className="rounded-lg bg-rose-500/10 p-3 text-xs text-rose-300 font-mono text-left"
-            >
-              {msg}
-            </div>
-          )}
+        <div className="space-y-2">
+          <h1 className="text-2xl font-semibold tracking-tight">Sign in to Helmsman</h1>
+          <p className="text-sm leading-relaxed text-zinc-400">Apps, environments, logs and deployments for your engineering team.</p>
+        </div>
 
-          <Button asChild className="w-full h-10 text-sm font-semibold">
+        {msg && (
+          <div role="alert" className="rounded-lg bg-down/10 p-3 text-[13px] text-down">
+            {msg}
+          </div>
+        )}
+
+        <div className="space-y-3">
+          <Button asChild size="lg" className="h-10 w-full bg-fg text-canvas shadow-sm hover:brightness-95">
             <a href="/auth/github/login" className="flex items-center justify-center gap-2.5">
               <GithubIcon className="size-4" />
               <span>Sign in with GitHub</span>
             </a>
           </Button>
-        </Card>
+          <p className="text-xs leading-relaxed text-zinc-500">Access is granted per team by an admin. The first time you sign in, you are added to the access requests.</p>
+        </div>
+
         {opts.data?.breakglass && <Breakglass />}
-      </div>
+      </motion.div>
     </div>
   );
 }

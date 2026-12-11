@@ -88,6 +88,9 @@ func (s *Service) CheckAll(ctx context.Context) []RepoCheck {
 	}
 	fresh := map[string]RepoCheck{}
 	for repo, files := range repos {
+		if len(files) == 0 {
+			continue // nothing runs through GitHub Actions for this repo (agent runner only)
+		}
 		c := RepoCheck{Repo: repo, CheckedAt: s.now()}
 		if err := s.GH.CheckAccess(ctx, repo); err != nil {
 			c.Problem = s.describe(repo, err)

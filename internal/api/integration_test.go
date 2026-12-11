@@ -68,6 +68,17 @@ apps:
         health: { url: https://staging-ledger.example.com/health, via: server }
         workflows: { migrate: migrate.yml }
         github_environment: staging
+  - id: batch
+    name: Batch
+    repo: acme-org/batch
+    environments:
+      - env: staging
+        tier: nonprod
+        agent: agent-1
+        runner: agent
+        container: { compose_project: batch, service: api }
+        url: https://staging-batch.example.com
+        health: { url: https://staging-batch.example.com/health, via: server }
 `
 
 type env struct {
@@ -590,7 +601,7 @@ func TestInvalidCatalogKeepsLastGood(t *testing.T) {
 		if st.LastError == "" || st.Rev != before {
 			t.Errorf("%s: last good must stay active (rev %s, was %s, err %q)", name, st.Rev, before, st.LastError)
 		}
-		if got := appEnvs(alice, "/api/apps"); len(got) != 2 {
+		if got := appEnvs(alice, "/api/apps"); len(got) != 3 {
 			t.Errorf("%s: apps changed to %v", name, got)
 		}
 	}

@@ -11,7 +11,7 @@
 - Inspect all applications, environments, and container statuses across hosts.
 - Tail live container logs via WebSockets with automatic permission re-checking.
 - Safely trigger container restarts with audit tracking and concurrency protection.
-- Trigger migrations, seeds, and deployments via GitHub Actions (`workflow_dispatch`).
+- Trigger migrations, seeds, and deployments via GitHub Actions (`workflow_dispatch`), or run migrations and seeds on the host through the agent (`runner: agent`).
 - Enforce strict Role-Based Access Control (RBAC) linked to GitHub Organizations and Teams.
 - Maintain an append-only, tamper-proof audit log for every administrative and operational action.
 
@@ -32,7 +32,7 @@ AI agents must strictly uphold these inviolable constraints:
 
 2. **No Arbitrary Remote Code Execution**:
    - The agent container dials out to the IDP; it opens **zero inbound ports**.
-   - The agent protocol (`pkg/protocol`) only supports fixed, predefined message types (`restart`, `logs`, `health.check`). No free-form shell commands, arbitrary exec calls, or dynamic scripts are permitted.
+   - The agent protocol (`pkg/protocol`) only supports fixed, predefined message types (`restart`, `logs`, `health.check`, `job.request`). No free-form shell commands, arbitrary exec calls, or dynamic scripts are permitted. A `job.request` only names `migrate` or `seed`; the command comes from the agent's own `agent.yaml` (catalog `runner: agent`), never from the server.
 
 3. **Append-Only Audit Trail**:
    - The `audit_events` table is protected by PostgreSQL database triggers that raise exceptions on any `UPDATE`, `DELETE`, or `TRUNCATE`.
@@ -196,15 +196,14 @@ Login at http://localhost:5173 using the fake GitHub OAuth picker:
 - Audited twice: Once when the restart is requested, and once with the final execution result from the agent.
 
 ### F. Frontend Design System & UI Architecture (`docs/design-system.md`)
-- Helmsman strictly follows the **Vercel Geist Minimalist** design aesthetic: pure black canvas (`#000000`), flat tonal surface elevation (`#0a0a0d`, `#121215`, `#141418`) instead of noisy boxy borders, and high-contrast typography.
+- Helmsman's look is **quiet surfaces, loud status**: cool neutral surfaces (dark default, light theme via `[data-theme]`), one accent for the single action on a page, four status colors, and orange that means production only. Tokens live in `web/src/index.css`; use them (`bg-surface-1`, `text-fg`, `text-down`, `bg-prod`), not raw hex.
 - **Inviolable UI Rules**:
-  - **Zero Emojis**: Always use `lucide-react` icons with `strokeWidth={1.5}` or `2`; emojis are strictly prohibited in the UI.
-  - **No Border Clutter**: Avoid wrapping sections or cards in `1px` border lines. Rely on background tonal contrast.
-  - **Typography Floor**: No sub-12px microtext (`text-[10px]`, `text-[11px]` are forbidden). Base body is 14-15px; telemetry metrics are 24px bold monospace.
-  - **Single Calm Status Indicators**: Use `StatusBadge` (8px glowing dot) rather than repetitive, flashing "LIVE" markers.
-  - **Explicit Action Icons**: Toggle buttons must show the action they will perform (e.g. Pause icon when streaming, Play icon when paused to resume).
-  - **Calm Motion**: Pages fade up, popovers pop in, sections fade open, loading uses skeletons. Only opacity and transform, 120 to 220ms, nothing looping, and `prefers-reduced-motion` turns it all off (`docs/design-system.md` section 5).
-- Refer to `docs/design-system.md` for full component specifications, surface elevation tokens, and quality gates (`cd web && npm run typecheck && npm run lint`).
+  - **Zero Emojis**: use `lucide-react` icons (`strokeWidth` 1.5 to 2). Keep the anchor icon as the logo.
+  - **Typography Floor**: nothing under 12px. Body 14px, UI 13px, numbers and ids in mono with tabular figures.
+  - **Status is a dot plus a word** (`StatusBadge`, `StatusDot`), never color alone; red is only failure; orange is only production.
+  - **Explicit Action Icons**: toggles show the action they will perform (Pause while streaming, Play when paused).
+  - **Purposeful Motion**: springs from `web/src/lib/motion.ts` (page enter, stagger, shared-element app row to detail, sliding indicators, count-ups, status pulse). Only opacity and transform animate; only live and in-progress states loop; `prefers-reduced-motion` turns it all off.
+- Refer to `docs/design-system.md` for tokens, the motion table and component list, and run `cd web && npm run typecheck && npm run lint && npm test` before finishing.
 
 ---
 
@@ -216,6 +215,10 @@ Login at http://localhost:5173 using the fake GitHub OAuth picker:
 
 ### H. Access requests and first sign-in
 - Someone in an allowed organization who has no role binding signs in and sees "You don't have access yet" (`/api/me` reports `has_access: false`). They are listed under Access > Awaiting access for an admin to grant a role; granting uses the ordinary bindings API.
+
+### H2. Monitoring (`internal/errmon`, `internal/health`, `internal/store/monitoring.go`)
+- Health probes roll up into hourly totals (uptime for 24h, 7d and 30d, outages, response time); the certificate of public https URLs is read twice a day and never for private addresses.
+- Error counting is opt in per environment (`monitor.errors`). It reads logs through the agent and keeps only counts and masked messages: raw log lines are never stored, audited or sent in a notification. Error counts need `logs.view`. See [docs/monitoring.md](docs/monitoring.md).
 
 ### I. Apps page features
 - Catalog `tags` (app and environment) feed the tag filter; an app's organization is the owner of its repo; external tools are rows in `custom_apps`, managed by admins and visible to anyone who can see apps.

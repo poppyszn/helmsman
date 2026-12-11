@@ -349,9 +349,12 @@ type HealthRow struct {
 
 // AddHealth stores a probe result.
 func (s *Store) AddHealth(ctx context.Context, envID int64, status string, code, latencyMS int) error {
-	_, err := s.Pool.Exec(ctx, `INSERT INTO health_checks (app_env_id, status, http_code, latency_ms) VALUES ($1,$2,$3,$4)`,
-		envID, status, code, latencyMS)
-	return err
+	if _, err := s.Pool.Exec(ctx, `INSERT INTO health_checks (app_env_id, status, http_code, latency_ms) VALUES ($1,$2,$3,$4)`,
+		envID, status, code, latencyMS); err != nil {
+		return err
+	}
+	// The hourly rollup outlives the raw probe (see monitoring.go).
+	return s.rollup(ctx, envID, status, latencyMS, time.Now())
 }
 
 // RecentHealth returns the latest probes, newest first.
@@ -390,9 +393,11 @@ func (s *Store) Prune(ctx context.Context, now time.Time) error {
 	if _, err := s.Pool.Exec(ctx, `DELETE FROM health_checks WHERE checked_at < $1`, now.Add(-RetainHealth)); err != nil {
 		return err
 	}
-	_, err := s.Pool.Exec(ctx, `DELETE FROM action_run_logs WHERE run_id IN
-		(SELECT id FROM action_runs WHERE finished_at IS NOT NULL AND finished_at < $1)`, now.Add(-RetainRunLogs))
-	return err
+	if _, err := s.Pool.Exec(ctx, `DELETE FROM action_run_logs WHERE run_id IN
+		(SELECT id FROM action_runs WHERE finished_at IS NOT NULL AND finished_at < $1)`, now.Add(-RetainRunLogs)); err != nil {
+		return err
+	}
+	return s.pruneMonitoring(ctx, now)
 }
 
 // EnvAgent returns the agent id of a live env (used before talking to an agent).

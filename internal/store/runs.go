@@ -36,6 +36,7 @@ type ActionRun struct {
 	GHRunURL         *string         `json:"gh_run_url"`
 	Repo             string          `json:"repo"`
 	Workflow         string          `json:"workflow"`
+	Runner           string          `json:"runner"` // github or agent
 	Ref              *string         `json:"ref"`
 	Warning          *string         `json:"warning"`
 	Error            *string         `json:"error"`
@@ -52,7 +53,7 @@ type ActionRun struct {
 const runSelect = `
 	SELECT r.id::text, r.correlation_id::text, a.id, e.env, e.tier, r.app_env_id, r.action, r.status, r.conclusion,
 	       r.requested_by, ru.login, au.login, xu.login, r.gh_run_id, r.gh_run_url,
-	       COALESCE(r.repo,''), COALESCE(r.workflow,''), r.ref, r.warning, r.error, r.jobs, r.cancel_requested,
+	       COALESCE(r.repo,''), COALESCE(r.workflow,''), r.runner, r.ref, r.warning, r.error, r.jobs, r.cancel_requested,
 	       r.rerun_of::text, r.created_at, r.decided_at, r.dispatched_at, r.finished_at, r.next_poll_at
 	FROM action_runs r
 	JOIN app_envs e ON e.id=r.app_env_id JOIN apps a ON a.id=e.app_id
@@ -64,7 +65,7 @@ func scanRun(row pgx.Row) (ActionRun, error) {
 	var r ActionRun
 	err := row.Scan(&r.ID, &r.CorrelationID, &r.App, &r.Env, &r.Tier, &r.AppEnvID, &r.Action, &r.Status, &r.Conclusion,
 		&r.RequestedBy, &r.RequestedByLogin, &r.ApprovedByLogin, &r.RejectedByLogin, &r.GHRunID, &r.GHRunURL,
-		&r.Repo, &r.Workflow, &r.Ref, &r.Warning, &r.Error, &r.Jobs, &r.CancelRequested,
+		&r.Repo, &r.Workflow, &r.Runner, &r.Ref, &r.Warning, &r.Error, &r.Jobs, &r.CancelRequested,
 		&r.RerunOf, &r.CreatedAt, &r.DecidedAt, &r.DispatchedAt, &r.FinishedAt, &r.NextPollAt)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return r, ErrNotFound
@@ -98,6 +99,7 @@ type NewRun struct {
 	Status            string // pending_approval or dispatching
 	RequestedBy       int64
 	Repo, Workflow    string
+	Runner            string // github (default) or agent
 	RerunOf           string
 }
 
@@ -108,9 +110,9 @@ func (s *Store) CreateRun(ctx context.Context, n NewRun) error {
 	if n.RerunOf != "" {
 		rerun = n.RerunOf
 	}
-	_, err := s.Pool.Exec(ctx, `INSERT INTO action_runs (id, correlation_id, requested_by, app_env_id, action, inputs, status, repo, workflow, rerun_of)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-		n.ID, n.CorrelationID, n.RequestedBy, n.AppEnvID, n.Action, in, n.Status, n.Repo, n.Workflow, rerun)
+	_, err := s.Pool.Exec(ctx, `INSERT INTO action_runs (id, correlation_id, requested_by, app_env_id, action, inputs, status, repo, workflow, runner, rerun_of)
+		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+		n.ID, n.CorrelationID, n.RequestedBy, n.AppEnvID, n.Action, in, n.Status, n.Repo, n.Workflow, orDefaultStr(n.Runner, "github"), rerun)
 	var pg *pgconn.PgError
 	if errors.As(err, &pg) && pg.Code == "23505" && pg.ConstraintName == "action_runs_one_active_per_env" {
 		return ErrActiveRun
@@ -297,4 +299,11 @@ func (s *Store) ClaimDispatch(ctx context.Context, id string) (bool, error) {
 	t, err := s.Pool.Exec(ctx, `UPDATE action_runs SET dispatched_at=now(), next_poll_at=now()
 		WHERE id::text=$1 AND status='dispatching' AND dispatched_at IS NULL`, id)
 	return t.RowsAffected() == 1, err
+}
+
+func orDefaultStr(v, d string) string {
+	if v == "" {
+		return d
+	}
+	return v
 }

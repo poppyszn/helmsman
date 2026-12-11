@@ -4,7 +4,7 @@ import { authFile } from "../support";
 test.use({ storageState: authFile("alice") });
 
 test("tailing logs streams lines from the container", async ({ page }) => {
-  await page.goto("/apps/demo-app");
+  await page.goto("/apps/demo-app/staging/logs");
   const logs = page.getByRole("region", { name: "Logs" });
   await logs.getByRole("button", { name: "tail logs" }).click();
   await expect(logs.getByText(/demo-app heartbeat \d+/).first()).toBeVisible();
@@ -14,7 +14,7 @@ test("tailing logs streams lines from the container", async ({ page }) => {
 });
 
 test("pause holds new lines and the button changes to resume", async ({ page }) => {
-  await page.goto("/apps/demo-app");
+  await page.goto("/apps/demo-app/staging/logs");
   const logs = page.getByRole("region", { name: "Logs" });
   await logs.getByRole("button", { name: "tail logs" }).click();
   await expect(logs.getByText(/demo-app heartbeat \d+/).first()).toBeVisible();
@@ -27,7 +27,7 @@ test("pause holds new lines and the button changes to resume", async ({ page }) 
 });
 
 test("the filter keeps only matching lines", async ({ page }) => {
-  await page.goto("/apps/demo-app");
+  await page.goto("/apps/demo-app/staging/logs");
   const logs = page.getByRole("region", { name: "Logs" });
   await logs.getByRole("button", { name: "tail logs" }).click();
   await expect(logs.getByText(/demo-app heartbeat \d+/).first()).toBeVisible();
@@ -38,7 +38,7 @@ test("the filter keeps only matching lines", async ({ page }) => {
 });
 
 test("opening a log stream is audited without the log text", async ({ page }) => {
-  await page.goto("/apps/demo-app");
+  await page.goto("/apps/demo-app/staging/logs");
   const logs = page.getByRole("region", { name: "Logs" });
   await logs.getByRole("button", { name: "tail logs" }).click();
   await expect(logs.getByText(/demo-app heartbeat \d+/).first()).toBeVisible();
@@ -52,7 +52,7 @@ test("opening a log stream is audited without the log text", async ({ page }) =>
 test("lines in any format are laid out for reading, and raw shows them as written", async ({ page, request }) => {
   const sent = await request.post("http://demo-app:8080/log-samples");
   expect(sent.ok()).toBeTruthy();
-  await page.goto("/apps/demo-app");
+  await page.goto("/apps/demo-app/staging/logs");
   const logs = page.getByRole("region", { name: "Logs" });
   await logs.getByRole("button", { name: "tail logs" }).click();
 
@@ -77,6 +77,7 @@ test("lines in any format are laid out for reading, and raw shows them as writte
 
   // Raw: the JSON exactly as the app wrote it.
   await logs.getByLabel("Minimum level").selectOption("all");
-  await logs.getByLabel("raw").check();
+  await logs.getByText("raw", { exact: true }).click();
+  await expect(logs.getByLabel("raw")).toBeChecked();
   await expect(logs.getByText('{"level":"error","msg":"payment gateway timeout","order":1042,"ms":5003}').first()).toBeVisible();
 });

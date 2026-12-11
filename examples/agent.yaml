@@ -9,7 +9,12 @@ discovery: false
 allow:
   - compose_project: billing        # the docker compose project name
     services: [api, worker]         # only these services are visible
-    actions: [logs, restart]        # logs, restart: there is nothing else the agent can do
+    actions: [logs, restart]        # logs, restart, migrate, seed
+    # jobs:                         # for catalog runner: agent. The command is yours; the server only names the job.
+    #   - name: migrate
+    #     service: api
+    #     command: ["./migrate", "up"]
+    #     timeout: 10m
     health_urls:                    # exact URLs the server may ask this agent to probe
       - http://api:8080/health
 

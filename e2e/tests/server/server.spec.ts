@@ -85,7 +85,7 @@ test.describe("signed in as the break-glass admin", () => {
     await page.getByLabel("Password").fill(password!);
     await page.getByLabel("Authenticator code").fill(totp(secret!));
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
-    await expect(page.getByRole("heading", { name: "Applications" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Apps", exact: true })).toBeVisible();
     await expect(page.getByText("breakglass", { exact: true })).toBeVisible();
     await page.context().storageState({ path: ".auth/server-admin.json" });
   });

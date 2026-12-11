@@ -30,7 +30,7 @@ export default function GitHub() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">GitHub</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">GitHub</h1>
           <p className="mt-1 text-sm text-zinc-400">
             The GitHub App must be installed on each repository, and its migrate workflow needs a workflow_dispatch trigger. A repository that fails these checks has its actions disabled.
             {q.data?.api_url ? ` Runs are sent to ${q.data.api_url}.` : ""}
@@ -44,7 +44,7 @@ export default function GitHub() {
       <section aria-label="Organizations" className="space-y-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-white">Organizations</h2>
+            <h2 className="text-lg font-semibold text-fg">Organizations</h2>
             <p className="mt-1 text-sm text-zinc-400">
               People only see apps from organizations they belong to. An organization is connected once someone from it has signed in; until then, an owner or member has to grant the OAuth App access to it.
             </p>
@@ -58,7 +58,7 @@ export default function GitHub() {
         </div>
         <ul className="grid gap-2 sm:grid-cols-2">
           {orgs.map((o) => (
-            <li key={o.org} aria-label={`Organization ${o.org}`} className="rounded-xl bg-[#0a0a0d] px-4 py-3">
+            <li key={o.org} aria-label={`Organization ${o.org}`} className="rounded-xl bg-surface-1 px-4 py-3">
               <div className="flex items-center justify-between gap-3">
                 <span className="font-mono text-sm text-zinc-100">{o.org}</span>
                 <span className="flex items-center gap-1.5 text-sm text-zinc-400">
@@ -81,7 +81,7 @@ export default function GitHub() {
         </ul>
       </section>
       {repos.length === 0 ? (
-        <div className="rounded-xl bg-[#0a0a0d] py-16 text-center text-sm text-zinc-500">No repositories have been checked yet.</div>
+        <div className="rounded-xl bg-surface-1 py-16 text-center text-sm text-zinc-500">No repositories have been checked yet.</div>
       ) : (
         <Table>
           <thead>

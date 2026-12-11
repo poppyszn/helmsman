@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 
 type Role = { id: number; name: string; permissions: string[] };
 
-const select = "mt-1.5 h-9 w-full rounded-md bg-black px-3 text-xs text-zinc-100 font-mono focus:outline-none cursor-pointer";
+const select = "mt-1.5 h-9 w-full rounded-md bg-canvas px-3 text-xs text-zinc-100 font-mono focus:outline-none cursor-pointer";
 
 const roleHelp: Record<string, string> = {
   viewer: "Sees apps and their deployments. Cannot change anything.",
@@ -41,7 +41,7 @@ function Grant({ req, roles, apps, onDone }: { req: AccessRequest; roles: Role[]
   return (
     <form
       aria-label={`Grant access to ${req.login}`}
-      className="mt-3 grid gap-3.5 rounded-lg bg-[#101014] p-4 sm:grid-cols-3"
+      className="mt-3 grid gap-3.5 rounded-lg bg-surface-2 p-4 sm:grid-cols-3"
       onSubmit={(e) => {
         e.preventDefault();
         setErr(null);
@@ -52,7 +52,7 @@ function Grant({ req, roles, apps, onDone }: { req: AccessRequest; roles: Role[]
         Role
         <select aria-label="Role" className={select} value={roleId} onChange={(e) => setRoleId(Number(e.target.value))}>
           {roles.map((r) => (
-            <option key={r.id} value={r.id} className="bg-black text-white">
+            <option key={r.id} value={r.id} className="bg-canvas text-fg">
               {r.name}
             </option>
           ))}
@@ -69,9 +69,9 @@ function Grant({ req, roles, apps, onDone }: { req: AccessRequest; roles: Role[]
             setEnv("*");
           }}
         >
-          <option value="*" className="bg-black text-white">All apps</option>
+          <option value="*" className="bg-canvas text-fg">All apps</option>
           {apps.map((a) => (
-            <option key={a.id} value={a.id} className="bg-black text-white">
+            <option key={a.id} value={a.id} className="bg-canvas text-fg">
               {a.name}
             </option>
           ))}
@@ -80,10 +80,10 @@ function Grant({ req, roles, apps, onDone }: { req: AccessRequest; roles: Role[]
       <label className="block text-xs font-mono text-zinc-400">
         Environments
         <select aria-label="Environments" className={select} value={env} onChange={(e) => setEnv(e.target.value)}>
-          <option value="*" className="bg-black text-white">All non-production</option>
-          <option value="**" className="bg-black text-white">All, including production</option>
+          <option value="*" className="bg-canvas text-fg">All non-production</option>
+          <option value="**" className="bg-canvas text-fg">All, including production</option>
           {envNames.map((n) => (
-            <option key={n} value={n} className="bg-black text-white">
+            <option key={n} value={n} className="bg-canvas text-fg">
               {n} only
             </option>
           ))}
@@ -95,7 +95,7 @@ function Grant({ req, roles, apps, onDone }: { req: AccessRequest; roles: Role[]
           <p className="text-sm text-zinc-300">{roleHelp[role.name] ?? "A custom role."}</p>
           <div className="mt-2 flex flex-wrap gap-1.5" aria-label="Permissions of this role">
             {role.permissions.map((p) => (
-              <span key={p} className="rounded bg-[#141418] px-2 py-0.5 font-mono text-xs text-zinc-300">
+              <span key={p} className="rounded bg-surface-3 px-2 py-0.5 font-mono text-xs text-zinc-300">
                 {p}
               </span>
             ))}
@@ -138,7 +138,7 @@ export function AccessRequests() {
   return (
     <Card className="p-0" role="region" aria-label="Awaiting access">
       <div className="flex items-center gap-3 px-5 pt-4 pb-2">
-        <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Awaiting access</h2>
+        <h2 className="text-xs font-semibold text-zinc-400">Awaiting access</h2>
         {list.length > 0 && <Badge tone="warn">{list.length}</Badge>}
       </div>
       {list.length === 0 ? (
@@ -150,7 +150,7 @@ export function AccessRequests() {
               <div className="flex flex-wrap items-center gap-3">
                 {r.avatar_url ? <img src={r.avatar_url} alt="" className="size-9 rounded-full" /> : <UserRound className="size-9 rounded-full bg-zinc-800 p-2 text-zinc-400" strokeWidth={1.5} />}
                 <div className="min-w-0">
-                  <div className="text-sm font-medium text-white">{r.name || r.login}</div>
+                  <div className="text-sm font-medium text-fg">{r.name || r.login}</div>
                   <div className="font-mono text-xs text-zinc-500">
                     @{r.login} · first signed in {formatTime(r.first_seen_at, tz)}
                   </div>
@@ -167,7 +167,7 @@ export function AccessRequests() {
               {r.orgs.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {r.orgs.map((o) => (
-                    <span key={o.org} className="rounded bg-[#141418] px-2 py-0.5 text-xs text-zinc-300" title={o.teams.length ? `Teams: ${o.teams.join(", ")}` : "No teams"}>
+                    <span key={o.org} className="rounded bg-surface-3 px-2 py-0.5 text-xs text-zinc-300" title={o.teams.length ? `Teams: ${o.teams.join(", ")}` : "No teams"}>
                       {o.org}
                       {o.teams.length > 0 && <span className="text-zinc-500"> · {o.teams.map((t) => t.split("/").pop()).join(", ")}</span>}
                     </span>

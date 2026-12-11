@@ -39,7 +39,7 @@ export function RunsPanel({ app, env, tier, tz }: { app: string; env: string; ti
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2.5">
-        <Button variant="secondary" disabled={!d.can_migrate} onClick={() => setConfirm("migrate")} title={d.disabled_reason || (d.can_migrate ? "Run the migrate workflow" : "You need action.migrate on this environment")}>
+        <Button variant="secondary" disabled={!d.can_migrate} onClick={() => setConfirm("migrate")} title={d.disabled_reason || (d.can_migrate ? (d.runner === "agent" ? "Run the migrate job on the host" : "Run the migrate workflow") : "You need action.migrate on this environment")}>
           <Database className="size-3.5" strokeWidth={1.5} />
           Run migrations
         </Button>
@@ -47,10 +47,14 @@ export function RunsPanel({ app, env, tier, tz }: { app: string; env: string; ti
           <Sprout className="size-3.5" strokeWidth={1.5} />
           Run seed
         </Button>
-        <a href={`https://github.com/${d.repo}/actions`} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1.5 text-xs font-mono text-sky-400 hover:text-sky-300">
-          {d.repo}
-          <ExternalLink className="size-3.5" strokeWidth={1.5} />
-        </a>
+        {d.runner === "agent" ? (
+          <span className="ml-auto text-xs font-mono text-zinc-400">runs on the host through its agent</span>
+        ) : (
+          <a href={`https://github.com/${d.repo}/actions`} target="_blank" rel="noreferrer" className="ml-auto inline-flex items-center gap-1.5 text-xs font-mono text-sky-400 hover:text-sky-300">
+            {d.repo}
+            <ExternalLink className="size-3.5" strokeWidth={1.5} />
+          </a>
+        )}
       </div>
 
       {d.disabled_reason && (
@@ -64,7 +68,7 @@ export function RunsPanel({ app, env, tier, tz }: { app: string; env: string; ti
       )}
 
       {d.runs.length === 0 ? (
-        <div className="rounded-xl bg-[#0a0a0d] py-12 text-center text-xs text-zinc-500 font-mono">no runs yet</div>
+        <div className="rounded-xl bg-surface-1 py-12 text-center text-xs text-zinc-500 font-mono">no runs yet</div>
       ) : (
         <div className="space-y-2">
           {d.runs.map((r) => (
@@ -79,7 +83,9 @@ export function RunsPanel({ app, env, tier, tz }: { app: string; env: string; ti
         body={
           d.needs_approval
             ? "This creates a request. Nothing runs until a second person approves it."
-            : `This starts the ${confirm ?? "migrate"} workflow on ${d.repo}. Only one run can be active in an environment at a time.`
+            : d.runner === "agent"
+              ? `This runs the ${confirm ?? "migrate"} job on the host through its agent. Only one run can be active in an environment at a time.`
+              : `This starts the ${confirm ?? "migrate"} workflow on ${d.repo}. Only one run can be active in an environment at a time.`
         }
         confirmLabel={d.needs_approval ? "Request approval" : "Start run"}
         requireText={tier === "prod" ? env : undefined}
@@ -108,22 +114,23 @@ function RunRow({ run, base, tz, onChanged }: { run: Run; base: string; tz: stri
   const logs = useQuery<{ logs: { job_id: number; job_name: string; content: string; truncated: boolean }[] }>({
     queryKey: ["run-logs", run.id],
     queryFn: () => api(`${base}/runs/${run.id}/logs`),
-    enabled: open && finished && !!run.gh_run_url,
+    enabled: open && finished && (!!run.gh_run_url || run.runner === "agent"),
   });
 
   return (
-    <div className="rounded-xl bg-[#0a0a0d]" data-run-id={run.id}>
+    <div className="rounded-xl bg-surface-1" data-run-id={run.id}>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
         <button onClick={() => setOpen(!open)} className="flex items-center gap-3 text-left cursor-pointer min-w-0" aria-expanded={open}>
           {open ? <ChevronDown className="size-4 text-zinc-500" strokeWidth={1.5} /> : <ChevronRight className="size-4 text-zinc-500" strokeWidth={1.5} />}
-          <span className="font-mono text-sm font-semibold text-white">{run.action}</span>
+          <span className="font-mono text-sm font-semibold text-fg">{run.action}</span>
           <RunStatusBadge status={run.status} />
         </button>
         <span className="text-xs font-mono text-zinc-400">
           {run.requested_by}
           {run.approved_by ? ` approved by ${run.approved_by}` : ""} · {formatTime(run.created_at, tz)}
         </span>
-        {run.ref && <span className="rounded bg-[#141418] px-2 py-0.5 text-xs font-mono text-zinc-300">{run.ref}</span>}
+        {run.runner === "agent" && <span className="rounded bg-surface-3 px-2 py-0.5 text-xs font-mono text-zinc-300">on the host</span>}
+        {run.ref && <span className="rounded bg-surface-3 px-2 py-0.5 text-xs font-mono text-zinc-300">{run.ref}</span>}
         <div className="ml-auto flex items-center gap-2">
           {run.can_approve && (
             <Button size="sm" onClick={() => op.mutate("approve")} disabled={op.isPending}>
@@ -162,14 +169,14 @@ function RunRow({ run, base, tz, onChanged }: { run: Run; base: string; tz: stri
             </div>
           )}
           {run.error && <p className="rounded-lg bg-rose-500/10 p-3 text-xs text-rose-300 font-mono">{run.error}</p>}
-          {run.status === "unknown" && (
+          {run.status === "unknown" && run.workflow_url && (
             <a href={run.workflow_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-mono text-sky-400 hover:text-sky-300">
               Open the workflow on GitHub
               <ExternalLink className="size-3.5" strokeWidth={1.5} />
             </a>
           )}
           {(run.jobs ?? []).map((j) => (
-            <div key={j.id} className="rounded-lg bg-[#060608] p-3">
+            <div key={j.id} className="rounded-lg bg-surface-0 p-3">
               <div className="flex items-center gap-2 text-xs font-mono font-semibold text-zinc-200">
                 <StepIcon status={j.status} conclusion={j.conclusion} />
                 {j.name}
@@ -187,16 +194,16 @@ function RunRow({ run, base, tz, onChanged }: { run: Run; base: string; tz: stri
               </ul>
             </div>
           ))}
-          {finished && run.gh_run_url && (
+          {finished && (run.gh_run_url || run.runner === "agent") && (
             <div>
-              <div className="mb-1.5 text-xs font-mono font-medium uppercase tracking-wider text-zinc-400">Log</div>
+              <div className="mb-1.5 text-xs font-mono font-medium text-zinc-400">Log</div>
               {logs.isLoading ? (
                 <div className="text-xs font-mono text-zinc-500">loading</div>
               ) : (logs.data?.logs ?? []).length === 0 ? (
                 <div className="text-xs font-mono text-zinc-500">no log was captured</div>
               ) : (
                 logs.data!.logs.map((l) => (
-                  <pre key={l.job_id} className="max-h-80 overflow-auto rounded-lg bg-[#060608] p-3 text-xs font-mono leading-relaxed text-zinc-300 whitespace-pre-wrap break-all">
+                  <pre key={l.job_id} className="max-h-80 overflow-auto rounded-lg bg-surface-0 p-3 text-xs font-mono leading-relaxed text-zinc-300 whitespace-pre-wrap break-all">
                     {l.truncated ? "(earlier output was cut)\n" : ""}
                     {l.content}
                   </pre>

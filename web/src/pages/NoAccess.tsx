@@ -1,8 +1,11 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Anchor, LogOut, RefreshCw, UserRound } from "lucide-react";
+import { Anchor, LogOut, UserRound } from "lucide-react";
 import { api, type Me } from "@/lib/api";
 import { Button } from "@/components/ui/button";
+import { motion } from "motion/react";
+import { spring } from "@/lib/motion";
+import { LiveDot } from "@/components/StatusBadge";
 
 /** Shown to someone who signed in but has no role yet. It checks again by itself, so access appears as soon as it is granted. */
 export default function NoAccess({ me }: { me: Me }) {
@@ -25,30 +28,30 @@ export default function NoAccess({ me }: { me: Me }) {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-black px-4 text-zinc-100" aria-labelledby="no-access-title">
-      <div className="w-full max-w-md space-y-6 rounded-2xl bg-[#0a0a0d] p-8">
-        <div className="flex items-center gap-2.5 text-sm font-bold tracking-tight text-white">
+    <main className="flex min-h-screen items-center justify-center bg-canvas px-4 text-zinc-100" aria-labelledby="no-access-title">
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={spring.page} className="w-full max-w-md space-y-6 rounded-2xl bg-surface-1 p-8 shadow-[var(--shadow-raised)]">
+        <div className="flex items-center gap-2.5 text-sm font-semibold tracking-tight">
           <Anchor className="size-5" strokeWidth={2} />
           Helmsman
         </div>
 
-        <div className="flex items-center gap-3 rounded-lg bg-[#121215] p-3">
+        <div className="flex items-center gap-3 rounded-lg bg-surface-2 p-3">
           {me.user.avatar_url ? <img src={me.user.avatar_url} alt="" className="size-9 rounded-full" /> : <UserRound className="size-9 rounded-full bg-zinc-800 p-2 text-zinc-400" strokeWidth={1.5} />}
           <div className="min-w-0">
-            <div className="truncate text-sm font-medium text-white">{me.user.name || me.user.login}</div>
+            <div className="truncate text-sm font-medium text-fg">{me.user.name || me.user.login}</div>
             <div className="truncate font-mono text-xs text-zinc-500">@{me.user.login}</div>
           </div>
         </div>
 
         <div className="space-y-2">
-          <h1 id="no-access-title" className="text-xl font-semibold tracking-tight text-white">
+          <h1 id="no-access-title" className="text-xl font-semibold tracking-tight text-fg">
             You don't have access yet
           </h1>
           <p className="text-sm leading-relaxed text-zinc-400">
             You are signed in, but no role has been given to you, so there is nothing to show yet. Your request is with the admins, and an admin will grant you access.
           </p>
           <p className="flex items-center gap-2 text-xs text-zinc-500">
-            <RefreshCw className="size-3.5" strokeWidth={1.5} />
+            <LiveDot color="var(--degraded)" className="size-1.5" />
             This page checks again by itself, so you do not need to reload.
           </p>
         </div>
@@ -61,7 +64,7 @@ export default function NoAccess({ me }: { me: Me }) {
           </Button>
         </div>
         <p className="text-xs text-zinc-600">Switching signs you out here and lets you pick another GitHub account. Your request stays with the admins.</p>
-      </div>
+      </motion.div>
     </main>
   );
 }

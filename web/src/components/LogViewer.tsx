@@ -165,7 +165,7 @@ export function LogViewer({
   return (
     <section aria-label="Logs" className="space-y-2.5">
       {/* Precision Controls Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono py-1">
+      <div className="flex flex-wrap items-center justify-between gap-3 py-1 text-[13px]">
         <div className="flex flex-wrap items-center gap-2.5">
           {active ? (
             <Button
@@ -190,7 +190,7 @@ export function LogViewer({
             </Button>
           )}
 
-          <div className="flex items-center gap-1.5 rounded-md bg-[#121215] px-2.5 py-1.5 text-xs text-zinc-400">
+          <div className="flex items-center gap-1.5 rounded-md bg-surface-2 px-2.5 py-1.5 text-xs text-zinc-400">
             <span>tail</span>
             <select
               className="bg-transparent text-zinc-200 focus:outline-none cursor-pointer font-mono"
@@ -199,7 +199,7 @@ export function LogViewer({
               onChange={(e) => setTail(Number(e.target.value))}
             >
               {[0, 50, 200, 500, 1000, 2000].map((n) => (
-                <option key={n} value={n} className="bg-black text-white">
+                <option key={n} value={n} className="bg-canvas text-fg">
                   {n === 0 ? "live" : `${n}`}
                 </option>
               ))}
@@ -230,8 +230,9 @@ export function LogViewer({
               type="checkbox"
               checked={follow}
               onChange={(e) => setFollow(e.target.checked)}
-              className="rounded size-3.5 accent-white cursor-pointer"
+              className="sr-only"
             />
+            <span aria-hidden className="switch" />
             follow
           </label>
 
@@ -240,17 +241,19 @@ export function LogViewer({
               type="checkbox"
               checked={hideAccess}
               onChange={(e) => setHideAccess(e.target.checked)}
-              className="rounded size-3.5 accent-white cursor-pointer"
+              className="sr-only"
             />
+            <span aria-hidden className="switch" />
             hide access lines
           </label>
 
           <label className="flex items-center gap-2 px-1 text-xs text-zinc-400 cursor-pointer select-none" title="Show lines exactly as the app wrote them">
-            <input type="checkbox" checked={raw} onChange={(e) => setRaw(e.target.checked)} className="rounded size-3.5 accent-white cursor-pointer" />
+            <input type="checkbox" checked={raw} onChange={(e) => setRaw(e.target.checked)} className="sr-only" />
+            <span aria-hidden className="switch" />
             raw
           </label>
 
-          <div className="flex items-center gap-1.5 rounded-md bg-[#121215] px-2.5 py-1.5 text-xs text-zinc-400" title="Show only lines at this level or above">
+          <div className="flex items-center gap-1.5 rounded-md bg-surface-2 px-2.5 py-1.5 text-xs text-zinc-400" title="Show only lines at this level or above">
             <span>level</span>
             <select
               aria-label="Minimum level"
@@ -258,10 +261,10 @@ export function LogViewer({
               value={minLevel}
               onChange={(e) => setMinLevel(e.target.value as "all" | Level)}
             >
-              <option value="all" className="bg-black text-white">all</option>
-              <option value="info" className="bg-black text-white">info and above</option>
-              <option value="warn" className="bg-black text-white">warnings and errors</option>
-              <option value="error" className="bg-black text-white">errors only</option>
+              <option value="all" className="bg-canvas text-fg">all</option>
+              <option value="info" className="bg-canvas text-fg">info and above</option>
+              <option value="warn" className="bg-canvas text-fg">warnings and errors</option>
+              <option value="error" className="bg-canvas text-fg">errors only</option>
             </select>
           </div>
         </div>
@@ -270,7 +273,7 @@ export function LogViewer({
           <div className="relative">
             <Search className="absolute left-2.5 top-2.5 size-3.5 text-zinc-500" strokeWidth={1.5} />
             <input
-              className="h-8 w-44 rounded-md bg-[#121215] pl-8 pr-2.5 text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-none font-mono"
+              className="h-8 w-44 rounded-md bg-surface-2 pl-8 pr-2.5 text-xs text-zinc-200 placeholder:text-zinc-500 focus:outline-none font-mono"
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
               placeholder="filter..."
@@ -280,7 +283,7 @@ export function LogViewer({
           <button
             onClick={download}
             disabled={shown.length === 0}
-            className="text-zinc-400 hover:text-white p-1.5 rounded-md hover:bg-zinc-900 disabled:opacity-30 transition-colors"
+            className="text-zinc-400 hover:text-fg p-1.5 rounded-md hover:bg-zinc-900 disabled:opacity-30 transition-colors"
             title="Download visible logs"
           >
             <Download className="size-4" strokeWidth={1.5} />
@@ -292,7 +295,7 @@ export function LogViewer({
               held.current = [];
             }}
             disabled={lines.length === 0}
-            className="text-zinc-400 hover:text-white p-1.5 rounded-md hover:bg-zinc-900 disabled:opacity-30 transition-colors"
+            className="text-zinc-400 hover:text-fg p-1.5 rounded-md hover:bg-zinc-900 disabled:opacity-30 transition-colors"
             title="Clear viewport"
           >
             <Trash2 className="size-4" strokeWidth={1.5} />
@@ -307,14 +310,14 @@ export function LogViewer({
       )}
 
       {note && (
-        <p className="rounded-md bg-[#121215] p-2.5 text-xs text-zinc-400 font-mono" role="status">
+        <p className="rounded-md bg-surface-2 p-2.5 text-xs text-zinc-400 font-mono" role="status">
           {note}
         </p>
       )}
 
       {/* Terminal Viewport */}
-      <div className="rounded-xl bg-[#060608] overflow-hidden">
-        <div className="flex items-center justify-between px-4 py-2 text-xs font-mono text-zinc-400 bg-[#0c0c0f] border-b border-zinc-900/80">
+      <div className="rounded-xl bg-surface-0 overflow-hidden">
+        <div className="flex items-center justify-between px-4 py-2 text-xs font-mono text-zinc-400 bg-surface-0 border-b border-zinc-900/80">
           <span>{app}/{env}</span>
           <span>{shown.length} lines</span>
         </div>

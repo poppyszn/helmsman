@@ -22,7 +22,7 @@ test.describe("sign in and out", () => {
 
   test("alice signs in with GitHub and lands on the applications", async ({ page }) => {
     await loginAs(page, "alice");
-    await expect(page.getByRole("heading", { name: "Applications" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Apps", exact: true })).toBeVisible();
     await expect(page.getByText("alice", { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: /Demo App/ })).toBeVisible();
   });
@@ -42,7 +42,7 @@ test.describe("sign in and out", () => {
 
   test("signing out ends the session", async ({ page }) => {
     await loginAs(page, "carol");
-    await expect(page.getByRole("heading", { name: "Applications" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Apps", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/login/);
     await page.goto("/");
@@ -53,7 +53,7 @@ test.describe("sign in and out", () => {
 
   test("signing out from the command palette ends the session", async ({ page }) => {
     await loginAs(page, "carol");
-    await expect(page.getByRole("heading", { name: "Applications" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Apps", exact: true })).toBeVisible();
     await page.keyboard.press("ControlOrMeta+k");
     const palette = page.getByRole("dialog");
     const box = palette.getByPlaceholder("Type a command or app...");

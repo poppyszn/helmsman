@@ -17,7 +17,7 @@ export function DeploymentsPanel({ app, env, tz }: { app: string; env: string; t
   const d = q.data;
   if (!d) return <div className="py-12 text-center text-xs text-rose-300 font-mono">could not load deployments</div>;
   if (!d.configured) {
-    return <div className="rounded-xl bg-[#0a0a0d] py-12 text-center text-xs text-zinc-500 font-mono">this app has no deploy workflow in the catalog</div>;
+    return <div className="rounded-xl bg-surface-1 py-12 text-center text-xs text-zinc-500 font-mono">this app has no deploy workflow in the catalog</div>;
   }
   return (
     <div className="space-y-4">
@@ -36,7 +36,7 @@ export function DeploymentsPanel({ app, env, tz }: { app: string; env: string; t
         </div>
       )}
       {d.deployments.length === 0 ? (
-        <div className="rounded-xl bg-[#0a0a0d] py-12 text-center text-xs text-zinc-500 font-mono">no deploy runs yet</div>
+        <div className="rounded-xl bg-surface-1 py-12 text-center text-xs text-zinc-500 font-mono">no deploy runs yet</div>
       ) : (
         <Table>
           <thead>
@@ -87,7 +87,7 @@ export function DeploymentsPanel({ app, env, tz }: { app: string; env: string; t
                 </Tr>,
                 open && (
                   <tr key={`${x.run_id}-detail`}>
-                    <td colSpan={6} className="border-t border-zinc-900/60 bg-[#0a0a0d] p-0">
+                    <td colSpan={6} className="border-t border-zinc-900/60 bg-surface-1 p-0">
                       <DeploymentDetail app={app} env={env} runId={x.run_id} />
                     </td>
                   </tr>
