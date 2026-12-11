@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -12,7 +12,12 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, Td, Th, Tr } from "@/components/ui/table";
-import { StatusBadge } from "@/components/StatusBadge";
+import { LiveDot, StatusBadge, StatusDot } from "@/components/StatusBadge";
+import { Segmented } from "@/components/Segmented";
+import { Tabs } from "@/components/Tabs";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { motion, AnimatePresence } from "motion/react";
+import { spring } from "@/lib/motion";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { LogViewer } from "@/components/LogViewer";
 import { LogHistory } from "@/components/LogHistory";
@@ -77,9 +82,15 @@ export default function AppDetail() {
 
   return (
     <div className="space-y-6">
+      {/* In production a 2px orange rule runs over the whole window: production is a place. */}
+      <AnimatePresence>
+        {env.tier === "prod" && (
+          <motion.div key="prod-rule" aria-hidden initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} exit={{ opacity: 0 }} transition={spring.page} style={{ transformOrigin: "left" }} className="pointer-events-none fixed inset-x-0 top-0 z-50 h-0.5 bg-prod" />
+        )}
+      </AnimatePresence>
       {/* App Header: the repository above the title, which is also the switcher between its apps */}
       <div className="space-y-2">
-        <p className="font-mono text-sm text-zinc-500">
+        <p className="font-mono text-[13px] text-zinc-500">
           {data.repo.includes("/") ? (
             <>
               {data.repo.split("/")[0]}/<span className="text-zinc-300">{data.repo.split("/")[1]}</span>
@@ -95,7 +106,7 @@ export default function AppDetail() {
               href={env.url}
               target="_blank"
               rel="noreferrer"
-              className="text-sm text-sky-400 hover:text-sky-300 transition-colors flex items-center gap-1.5 font-mono"
+              className="flex items-center gap-1.5 font-mono text-[13px] text-zinc-400 transition-colors hover:text-fg"
             >
               <span>{env.url.replace(/^https?:\/\//, "")}</span>
               <ExternalLink className="size-3.5" strokeWidth={1.5} />
@@ -105,14 +116,14 @@ export default function AppDetail() {
       </div>
 
       {/* Quick links: the repository, then the shortcuts from the catalog */}
-      <div className="flex flex-wrap items-center gap-2" aria-label="Quick links">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label="Quick links">
         {[{ name: "Repository", url: `https://github.com/${data.repo}` }, ...(env.links ?? [])].map((l) => (
           <a
             key={`${l.name}-${l.url}`}
             href={l.url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-md bg-surface-3 px-2.5 py-1.5 text-xs font-mono text-sky-400 transition-colors hover:bg-surface-3 hover:text-sky-300"
+            className="inline-flex items-center gap-1.5 text-[13px] text-zinc-400 transition-colors hover:text-fg"
           >
             {l.name}
             <ExternalLink className="size-3" strokeWidth={1.5} />
@@ -120,12 +131,8 @@ export default function AppDetail() {
         ))}
       </div>
 
-      {/* Environment Switcher Tabs */}
-      <div
-        role="tablist"
-        aria-label="Environments"
-        className="flex items-center gap-6 border-b border-zinc-900 pb-3 text-sm font-mono"
-      >
+      {/* Environment switcher: one segmented control, a health dot on each, production marked with the orange diamond */}
+      <div role="tablist" aria-label="Environments" className="inline-flex flex-wrap rounded-[9px] bg-surface-2 p-0.5 text-[13px] font-medium shadow-[inset_0_0_0_1px_var(--line)]">
         {data.environments.map((e) => {
           const isActive = e.env === env.env;
           return (
@@ -134,14 +141,16 @@ export default function AppDetail() {
               role="tab"
               aria-selected={isActive}
               onClick={() => navigate(`/apps/${data.id}/${e.env}${tabParam ? `/${tabParam}` : ""}`)}
-              className={`flex items-center gap-2 transition-colors cursor-pointer select-none ${
-                isActive
-                  ? "text-white font-semibold underline decoration-2 underline-offset-8"
-                  : "text-zinc-500 hover:text-zinc-300"
-              }`}
+              className={`relative flex cursor-pointer select-none items-center gap-2 rounded-[7px] px-3 py-1.5 transition-colors ${isActive ? "text-fg" : "text-zinc-400 hover:text-fg"}`}
             >
-              <span>{e.env}</span>
-              {e.tier === "prod" && e.env !== "prod" && <span className="text-xs text-zinc-500 font-semibold">prod</span>}
+              {isActive && (
+                <motion.span layoutId="env-indicator" transition={spring.indicator} className="absolute inset-0 rounded-[7px] bg-surface-3 shadow-[inset_0_0_0_1px_var(--line-strong)]" />
+              )}
+              <span className="relative flex items-center gap-2">
+                <StatusDot status={e.status} />
+                <span className="font-mono">{e.env}</span>
+                {e.tier === "prod" && <span aria-label="production" title="Production" className="size-1.5 rotate-45 bg-prod" />}
+              </span>
             </button>
           );
         })}
@@ -206,11 +215,11 @@ function EnvInspector({ app, env, tab: activeTab, onTab: setActiveTab }: { app: 
   };
 
   const tabs: { id: Tab; label: string }[] = [
-    { id: "logs", label: "logs" },
-    { id: "timeline", label: "timeline" },
-    { id: "events", label: `events (${s.events.length})` },
-    { id: "runs", label: "runs" },
-    { id: "deployments", label: "deployments" },
+    { id: "logs", label: "Logs" },
+    { id: "timeline", label: "Timeline" },
+    { id: "events", label: `Events (${s.events.length})` },
+    { id: "runs", label: "Runs" },
+    { id: "deployments", label: "Deployments" },
   ];
 
   return (
@@ -226,7 +235,7 @@ function EnvInspector({ app, env, tab: activeTab, onTab: setActiveTab }: { app: 
         </div>
 
         <Button
-          variant={env.tier === "prod" ? "destructive" : "default"}
+          variant={env.tier === "prod" ? "prod" : "default"}
           size="default"
           onClick={() => setConfirm(true)}
           disabled={!s.can_restart}
@@ -249,96 +258,69 @@ function EnvInspector({ app, env, tab: activeTab, onTab: setActiveTab }: { app: 
         </div>
       )}
 
-      {/* Standout Telemetry Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="rounded-xl bg-surface-1 p-4.5 space-y-1.5 transition-colors hover:bg-surface-2">
-          <div className="text-xs font-mono font-medium text-zinc-400 uppercase tracking-wider">Health probe</div>
-          <div className="flex flex-wrap items-baseline gap-x-2">
-            {lastProbe ? (
-              <>
-                <span className="text-2xl font-bold font-mono text-white tracking-tight whitespace-nowrap">
-                  {lastProbe.latency_ms} ms
-                </span>
-                <span className="text-xs font-mono text-emerald-400 font-medium">
-                  HTTP {lastProbe.http_code}
-                </span>
-              </>
-            ) : (
-              <span className="text-xl font-medium text-zinc-500 font-mono">no probe</span>
-            )}
-          </div>
-        </div>
-
-        <div className="rounded-xl bg-surface-1 p-4.5 space-y-1.5 transition-colors hover:bg-surface-2">
-          <div className="text-xs font-mono font-medium text-zinc-400 uppercase tracking-wider">Container</div>
-          <div className="flex flex-wrap items-baseline gap-x-2">
-            {c ? (
-              <>
-                <span className="text-2xl font-bold text-white tracking-tight capitalize">
-                  {c.state}
-                </span>
-                <span className="text-xs font-mono text-zinc-400 whitespace-nowrap">
-                  ({c.restart_count} restart{c.restart_count === 1 ? "" : "s"})
-                </span>
-              </>
-            ) : (
-              <span className="text-xl font-medium text-zinc-500 font-mono">none</span>
-            )}
-          </div>
-        </div>
-
-        <div className="rounded-xl bg-surface-1 p-4.5 space-y-1.5 transition-colors hover:bg-surface-2">
-          <div className="text-xs font-mono font-medium text-zinc-400 uppercase tracking-wider">Revision</div>
-          <div className="flex items-center gap-2">
-            {c?.revision ? (
-              <>
-                <span className="text-2xl font-bold font-mono text-white tracking-tight">
-                  {c.revision.slice(0, 7)}
-                </span>
-                <button
-                  onClick={() => copyToClipboard(c.revision)}
-                  className="rounded p-1 text-zinc-500 hover:text-white transition-colors"
-                  title="Copy SHA"
-                >
-                  {copiedSha ? <Check className="size-3.5 text-emerald-400" /> : <Copy className="size-3.5" strokeWidth={1.5} />}
+      {/* Four facts, each with a line of context */}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Fact label="Health probe">
+          {lastProbe ? (
+            <>
+              <div className="flex items-baseline gap-1.5">
+                <AnimatedNumber value={lastProbe.latency_ms} className="font-mono text-[22px] font-semibold tracking-tight" />
+                <span className="font-mono text-[13px] text-zinc-500">ms</span>
+              </div>
+              <p className={`text-xs ${lastProbe.http_code < 400 ? "text-healthy" : "text-down"}`}>HTTP {lastProbe.http_code}</p>
+            </>
+          ) : (
+            <p className="text-[13px] text-zinc-500">{s.health.configured ? "No probe yet" : "No health check configured"}</p>
+          )}
+        </Fact>
+        <Fact label="Container">
+          {c ? (
+            <>
+              <p className="text-[22px] font-semibold capitalize leading-8 tracking-tight">{c.state}</p>
+              <p className="text-xs text-zinc-500">
+                {c.restart_count} restart{c.restart_count === 1 ? "" : "s"}
+              </p>
+            </>
+          ) : (
+            <p className="text-[13px] text-zinc-500">No container found</p>
+          )}
+        </Fact>
+        <Fact label="Revision">
+          {c?.revision ? (
+            <>
+              <div className="flex items-center gap-1.5">
+                <span className="font-mono text-[22px] font-semibold tracking-tight">{c.revision.slice(0, 7)}</span>
+                <button onClick={() => copyToClipboard(c.revision)} className="rounded p-1 text-zinc-500 transition-colors hover:text-fg" title="Copy SHA" aria-label="Copy revision">
+                  {copiedSha ? <Check className="size-3.5 text-healthy" strokeWidth={2} /> : <Copy className="size-3.5" strokeWidth={1.75} />}
                 </button>
-              </>
-            ) : (
-              <span className="text-xl font-medium text-zinc-500 font-mono">-</span>
-            )}
-          </div>
-        </div>
-
-        <div className="rounded-xl bg-surface-1 p-4.5 space-y-1.5 transition-colors hover:bg-surface-2">
-          <div className="text-xs font-mono font-medium text-zinc-400 uppercase tracking-wider">Host agent</div>
-          <div className="flex items-baseline gap-2">
-            {s.agent.online ? (
-              <>
-                <span className="text-2xl font-bold font-mono text-white tracking-tight">online</span>
-                <span className="text-xs font-mono text-zinc-400">v{s.agent.version}</span>
-              </>
-            ) : (
-              <span className="text-2xl font-bold font-mono text-zinc-500 tracking-tight">offline</span>
-            )}
-          </div>
-        </div>
+              </div>
+              <p className="truncate text-xs text-zinc-500">{c.image}</p>
+            </>
+          ) : (
+            <p className="text-[13px] text-zinc-500">Not reported by the image</p>
+          )}
+        </Fact>
+        <Fact label="Host agent">
+          {s.agent.online ? (
+            <>
+              <p className="flex items-center gap-2 text-[22px] font-semibold leading-8 tracking-tight">
+                <LiveDot />
+                Online
+              </p>
+              <p className="font-mono text-xs text-zinc-500">v{s.agent.version}</p>
+            </>
+          ) : (
+            <>
+              <p className="text-[22px] font-semibold leading-8 tracking-tight text-zinc-500">Offline</p>
+              <p className="text-xs text-zinc-500">Last seen {formatTime(s.agent.last_seen, tz)}</p>
+            </>
+          )}
+        </Fact>
       </div>
 
       {/* Activity Lower Stage (Logs & Events) */}
       <div className="space-y-3 pt-2">
-        <div className="flex items-center gap-6 border-b border-zinc-900 pb-2.5 text-sm font-mono">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setActiveTab(t.id)}
-              className={`transition-colors cursor-pointer ${
-                activeTab === t.id ? "text-white font-semibold" : "text-zinc-500 hover:text-zinc-300"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+        <Tabs id="env-tabs" label="Environment views" value={activeTab} tabs={tabs} onChange={setActiveTab} />
 
         <div key={`${env.env}:${activeTab}`} className="animate-fade-in">
         {activeTab === "timeline" ? (
@@ -349,21 +331,7 @@ function EnvInspector({ app, env, tab: activeTab, onTab: setActiveTab }: { app: 
           <DeploymentsPanel app={app} env={env.env} tz={tz} />
         ) : activeTab === "logs" ? (
           <div className="space-y-3">
-            <div className="flex w-fit rounded-lg bg-surface-2 p-1 text-xs font-mono" role="group" aria-label="Log mode">
-              {(["live", "history"] as const).map((m) => (
-                <button
-                  key={m}
-                  type="button"
-                  aria-pressed={logMode === m}
-                  onClick={() => setLogMode(m)}
-                  className={`rounded-md px-3 py-1 cursor-pointer select-none transition-colors ${
-                    logMode === m ? "bg-surface-3 text-white" : "text-zinc-400 hover:text-zinc-200"
-                  }`}
-                >
-                  {m === "live" ? "live tail" : "history"}
-                </button>
-              ))}
-            </div>
+            <Segmented id="logmode" label="Log mode" value={logMode} onChange={setLogMode} options={[{ value: "live", label: "Live tail" }, { value: "history", label: "History" }]} />
             {logMode === "live" ? (
               <LogViewer
                 app={app}
@@ -444,6 +412,16 @@ function EnvInspector({ app, env, tab: activeTab, onTab: setActiveTab }: { app: 
         onConfirm={() => restart.mutate()}
         onCancel={() => setConfirm(false)}
       />
+    </div>
+  );
+}
+
+/** One of the four facts above the tabs: a quiet label, the value, a line of context. */
+function Fact({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="space-y-1 rounded-xl bg-surface-1 p-4 shadow-[inset_0_0_0_1px_var(--line)] transition-colors hover:bg-surface-2">
+      <div className="text-xs font-medium text-zinc-500">{label}</div>
+      {children}
     </div>
   );
 }

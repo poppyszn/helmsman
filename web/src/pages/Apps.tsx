@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatusDot } from "@/components/StatusBadge";
 import { AnimatedNumber } from "@/components/AnimatedNumber";
+import { Segmented } from "@/components/Segmented";
 import { Collapse } from "@/components/Collapse";
 import { motion } from "motion/react";
 import { spring, stagger } from "@/lib/motion";
@@ -400,7 +401,7 @@ export default function Apps() {
     <div className="space-y-6">
       {/* Header & Filter Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-white tracking-tight">Applications</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Apps</h1>
 
         <div className="flex flex-wrap items-center gap-3">
           {orgs.length > 1 && (
@@ -410,7 +411,7 @@ export default function Apps() {
                 aria-label="Organization"
                 value={org}
                 onChange={(e) => chooseOrg(e.target.value)}
-                className="h-9 rounded-md bg-surface-2 px-3 text-xs text-zinc-100 font-mono focus:outline-none cursor-pointer"
+                className="h-9 cursor-pointer rounded-[7px] bg-surface-2 px-3 text-[13px] text-fg shadow-[inset_0_0_0_1px_var(--line-strong)] focus:outline-none"
               >
                 <option value="" className="bg-black text-white">All organizations</option>
                 {orgs.map((o) => (
@@ -422,23 +423,21 @@ export default function Apps() {
             </label>
           )}
           <div className="relative w-60">
-            <Search className="absolute left-3 top-2.5 size-3.5 text-zinc-500" strokeWidth={1.5} />
-            <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search apps or repos..." className="pl-8 h-9 text-xs bg-surface-2" />
+            <Search className="absolute left-3 top-3 size-3.5 text-zinc-500" strokeWidth={1.75} />
+            <Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search apps or repos..." className="h-9 pl-8" />
           </div>
 
-          <div className="flex rounded-lg bg-surface-2 p-1 text-xs font-mono">
-            {(["all", "prod", "nonprod"] as const).map((tier) => (
-              <button
-                key={tier}
-                onClick={() => update((p) => (tier === "all" ? p.delete("tier") : p.set("tier", tier)))}
-                className={`rounded-md px-3 py-1 text-xs capitalize transition-colors cursor-pointer select-none font-medium ${
-                  tierFilter === tier ? "bg-surface-3 text-white shadow-sm" : "text-zinc-400 hover:text-zinc-200"
-                }`}
-              >
-                {tier}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            id="tier"
+            label="Environment tier"
+            value={tierFilter}
+            onChange={(tier) => update((p) => (tier === "all" ? p.delete("tier") : p.set("tier", tier)))}
+            options={[
+              { value: "all", label: "All" },
+              { value: "prod", label: "Production" },
+              { value: "nonprod", label: "Non-prod" },
+            ]}
+          />
         </div>
       </div>
 
@@ -495,8 +494,8 @@ function Tools({ tools, total, admin }: { tools: CustomApp[]; total: number; adm
     <section aria-label="Tools" className="sticky bottom-0 z-10 max-h-[40vh] space-y-3 overflow-y-auto bg-black pb-4 pt-3">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <Wrench className="size-4 text-zinc-500" strokeWidth={1.5} />
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-400">Tools</h2>
+          <Wrench className="size-4 text-zinc-500" strokeWidth={1.75} />
+          <h2 className="text-base font-semibold">Tools</h2>
           <span className="text-xs text-zinc-500">links to the other tools your team uses</span>
         </div>
         {admin && (

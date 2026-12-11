@@ -115,9 +115,7 @@ export default function Layout() {
       >
         <div className="mb-5 flex h-11 items-center justify-between px-1.5">
           <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight text-fg">
-            <span className="grid size-7 place-items-center rounded-lg bg-accent text-accent-fg">
-              <Anchor className="size-4" strokeWidth={2} />
-            </span>
+            <Anchor className="size-5 shrink-0" strokeWidth={2} />
             {!collapsed && <span className="text-[15px] font-semibold tracking-tight">Helmsman</span>}
           </Link>
           <button
