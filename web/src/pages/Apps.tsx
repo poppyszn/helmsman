@@ -261,7 +261,7 @@ function RepoGroups({ apps, openAll }: { apps: App[]; openAll: boolean }) {
                 <tbody>
                   {list.map((app) => (
                     <tr key={app.id} className="group/row transition-colors hover:bg-surface-2/70">
-                      <th scope="row" className="border-t border-line px-4 py-3 text-left font-normal">
+                      <th scope="row" className="px-4 py-4 text-left font-normal">
                         <Link to={`/apps/${app.id}`} className="block rounded focus-visible:outline-2">
                           <motion.span layoutId={`app-name-${app.id}`} transition={spring.layout} className="block truncate text-sm font-semibold">
                             {app.name}
@@ -280,7 +280,7 @@ function RepoGroups({ apps, openAll }: { apps: App[]; openAll: boolean }) {
                       {columns.map((c) => {
                         const e = app.environments.find((x) => x.env === c);
                         return (
-                          <td key={c} className="border-t border-line px-4 py-3 text-[13px]">
+                          <td key={c} className="px-4 py-4 text-[13px]">
                             {e ? (
                               <Link to={`/apps/${app.id}/${e.env}`} title={`${e.env} (${e.tier}): ${e.status}`} className="inline-flex items-center gap-2 rounded">
                                 <motion.span layoutId={`dot-${app.id}-${e.env}`} transition={spring.layout} className="inline-flex">
@@ -296,7 +296,7 @@ function RepoGroups({ apps, openAll }: { apps: App[]; openAll: boolean }) {
                           </td>
                         );
                       })}
-                      <td className="border-t border-line px-2 text-right">
+                      <td className="px-2 text-right">
                         <Link to={`/apps/${app.id}`} aria-label={`Open ${app.name}`} className="inline-grid size-8 place-items-center rounded-md text-zinc-600 transition-colors group-hover/row:text-zinc-300">
                           <ChevronRight className="size-4 transition-transform group-hover/row:translate-x-0.5" strokeWidth={1.75} />
                         </Link>
