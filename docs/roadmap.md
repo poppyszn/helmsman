@@ -34,6 +34,23 @@ Notifications already go to email and webhooks ([notifications.md](notifications
 | Workflow detection | Considering | Use the GitHub App to list an app repository's workflows and suggest the deploy and migrate ones. |
 | UI-managed catalog | Considering | Let admins edit the catalog in the interface, stored in the database, as an alternative to the reviewed YAML file. Trade-off: easier for many apps, harder to review. |
 
+## Running jobs and installing
+
+Migrations and seeds run through GitHub Actions today. Teams on GitOps or Kubernetes need other ways, and a new install should need fewer outside pieces. Each environment would pick a runner in the catalog, `migrate: { via: github | agent | webhook | kubernetes }`, with `github` the default.
+
+| Item | Status | Why and notes |
+|---|---|---|
+| Agent runner | Planned | The server sends only the job name (`migrate` or `seed`). The command is fixed in the agent's own `agent.yaml`, for example `docker compose run --rm api ./migrate up`, so there is still no free form command from the server. Allowlist, approvals, `allow_seed` and audit apply as before. |
+| Webhook runner | Planned | A signed POST to any URL (Argo Workflows events, Tekton, other CI) and a completion callback. The generic route for GitOps setups. |
+| Kubernetes runner | Considering | An in-cluster agent creates a Job from a template defined ahead of time (for example from a CronJob), with a narrow ServiceAccount, and follows its status and logs. With ArgoCD, migrations often belong in a PreSync hook Job, so Helmsman would then only show that Job's status. |
+| GitHub App by manifest | Planned | One click on the setup page creates the GitHub App with the right permissions and stores its keys. Replaces the hardest manual step. |
+| First run setup wizard | Planned | Builds on the setup check page: generates secrets, then checks the database, GitHub, agent and catalog in order. |
+| One command install | Planned | `helmsman init` writes `.env` with generated secrets next to a single compose file. |
+| Built in HTTPS | Considering | Automatic certificates in the server so a separate Caddy or nginx is optional. |
+| One line agent join | Planned | A copy and paste command on the Agents page, building on the agent install files. |
+
+Suggested order: GitHub App by manifest and the wizard, then the agent runner, the webhook runner and the Kubernetes runner.
+
 ## Operations
 
 | Item | Status | Why and notes |
