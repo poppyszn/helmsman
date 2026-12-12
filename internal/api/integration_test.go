@@ -76,9 +76,21 @@ apps:
         tier: nonprod
         agent: agent-1
         runner: agent
+        workflows: { migrate: not-in-the-repo.yml } # ignored: the agent runs the job, so nothing is checked on GitHub
         container: { compose_project: batch, service: api }
         url: https://staging-batch.example.com
         health: { url: https://staging-batch.example.com/health, via: server }
+  - id: site
+    name: Site
+    repo: acme-org/site
+    environments:
+      - env: staging
+        tier: nonprod
+        agent: agent-1
+        runner: none
+        container: { compose_project: site, service: web }
+        url: https://staging-site.example.com
+        health: { url: https://staging-site.example.com/, via: server }
 `
 
 type env struct {
@@ -601,7 +613,7 @@ func TestInvalidCatalogKeepsLastGood(t *testing.T) {
 		if st.LastError == "" || st.Rev != before {
 			t.Errorf("%s: last good must stay active (rev %s, was %s, err %q)", name, st.Rev, before, st.LastError)
 		}
-		if got := appEnvs(alice, "/api/apps"); len(got) != 3 {
+		if got := appEnvs(alice, "/api/apps"); len(got) != 4 {
 			t.Errorf("%s: apps changed to %v", name, got)
 		}
 	}

@@ -32,7 +32,7 @@ apps:
           deploy: deploy.yml    # optional
           migrate: migrate.yml  # handles both migrate and seed
         github_environment: staging
-        runner: github          # github (default) or agent: run migrations and seeds on the host, see below
+        runner: github          # github (default), agent (on the host, see below) or none (no migrations or seeds)
         allow_seed: true        # default: true for nonprod, false for prod
         require_approval: false # default false; true makes runs wait for a second person
         monitor: { errors: true, error_alert: 20 }  # optional: count errors in the logs, see monitoring.md
@@ -51,6 +51,10 @@ With `runner: agent` the Run migrations and Run seed buttons do not use GitHub A
 ```
 
 Everything around a run is the same as for GitHub runs: the permission on the environment, `allow_seed`, `require_approval` and a second person for production seeds, one active run per environment, the audit entries and the run log (the output of the job, newest 256 KB). A run on the host cannot be cancelled from the portal, and if the server restarts while one runs its result is shown as `unknown`.
+
+## Apps with nothing to migrate
+
+A frontend or a static site has no migrations or seeds. Set `runner: none` on its environments: the Runs tab is hidden, the run buttons are off, the server refuses the requests, and `workflows.migrate` and `github_environment` are not needed. The Deployments tab is unaffected (it uses `workflows.deploy`).
 
 ## Quick links
 

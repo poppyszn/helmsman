@@ -184,7 +184,7 @@ function EnvInspector({ switcher, data, app, repo, tags, env, tab: activeTab, on
     setTimeout(() => setCopiedSha(false), 2000);
   };
 
-  const tabs: { id: Tab; label: string }[] = [
+  const allTabs: { id: Tab; label: string }[] = [
     { id: "overview", label: "Overview" },
     { id: "monitoring", label: "Monitoring" },
     { id: "logs", label: "Logs" },
@@ -193,6 +193,8 @@ function EnvInspector({ switcher, data, app, repo, tags, env, tab: activeTab, on
     { id: "runs", label: "Runs" },
     { id: "deployments", label: "Deployments" },
   ];
+  // Nothing to migrate or seed (a frontend, a static site): no Runs tab.
+  const tabs = allTabs.filter((t) => !(t.id === "runs" && env.runner === "none"));
 
   return (
     <div className="space-y-6">

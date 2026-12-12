@@ -83,8 +83,11 @@ func (s *Server) handleListRuns(w http.ResponseWriter, r *http.Request) {
 		out = append(out, s.viewRun(x, c.Principal, c.User.ID))
 	}
 	problem, disabled := "", false
-	if t.Spec.RunnerOrDefault() == "github" {
+	switch t.Spec.RunnerOrDefault() {
+	case "github":
 		problem, disabled = s.Actions.RepoProblem(t.App.Repo)
+	case "none":
+		problem, disabled = "This environment does not run migrations or seeds.", true
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"runs":            out,
