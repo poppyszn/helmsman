@@ -76,8 +76,8 @@ func Validate(c *Catalog, agentExists func(id string) bool) []error {
 			if e.Workflows.Deploy != "" && !fileRE.MatchString(e.Workflows.Deploy) {
 				add("%s: workflows.deploy must be a workflow file name", et)
 			}
-			if e.Runner != "" && e.Runner != RunnerGitHub && e.Runner != RunnerAgent {
-				add("%s: runner must be github or agent", et)
+			if e.Runner != "" && e.Runner != RunnerGitHub && e.Runner != RunnerAgent && e.Runner != RunnerNone {
+				add("%s: runner must be github, agent or none", et)
 			}
 			if e.RunnerOrDefault() == RunnerGitHub && !fileRE.MatchString(e.Workflows.Migrate) {
 				add("%s: workflows.migrate must be a workflow file name", et)

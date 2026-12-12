@@ -42,8 +42,8 @@ type Env struct {
 	URL       string    `yaml:"url" json:"url"`
 	Health    Health    `yaml:"health" json:"health"`
 	Workflows Workflows `yaml:"workflows" json:"workflows"`
-	// Runner says where migrations and seeds run: "github" (default, the migrate workflow) or "agent" (a job
-	// defined in the agent's own agent.yaml, run on the host).
+	// Runner says where migrations and seeds run: "github" (default, the migrate workflow), "agent" (a job
+	// defined in the agent's own agent.yaml, run on the host) or "none" (they are off, for apps with nothing to migrate).
 	Runner            string `yaml:"runner" json:"runner"`
 	GitHubEnvironment string `yaml:"github_environment" json:"github_environment"`
 	AllowSeed         *bool  `yaml:"allow_seed" json:"allow_seed"`
@@ -98,6 +98,8 @@ type Workflows struct {
 const (
 	RunnerGitHub = "github"
 	RunnerAgent  = "agent"
+	// RunnerNone turns migrations and seeds off for the environment (a frontend, a static site).
+	RunnerNone = "none"
 )
 
 // RunnerOrDefault returns the runner, github when unset.

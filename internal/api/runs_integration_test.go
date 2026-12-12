@@ -735,3 +735,25 @@ func TestAgentRunUnknownAfterServerRestart(t *testing.T) {
 		t.Fatalf("expected unknown with an explanation, got %+v", got)
 	}
 }
+
+func TestRunnerNoneTurnsMigrationsAndSeedsOff(t *testing.T) {
+	r := newRunsEnv(t)
+	r.bind("user", itoa(r.userID("bob")), "developer", "site", "*")
+	for _, cmd := range []string{"migrate", "seed"} {
+		code, out := r.start(r.bob, "site", "staging", cmd)
+		if code != 409 || !strings.Contains(out.Error, "does not run migrations") {
+			t.Fatalf("%s on a runner: none env: %d %+v", cmd, code, out)
+		}
+	}
+	var runs struct {
+		Runner     string `json:"runner"`
+		CanMigrate bool   `json:"can_migrate"`
+		CanSeed    bool   `json:"can_seed"`
+	}
+	if c := r.bob.json("GET", "/api/apps/site/envs/staging/runs", nil, &runs); c != 200 || runs.Runner != "none" || runs.CanMigrate || runs.CanSeed {
+		t.Fatalf("runs view: %d %+v", c, runs)
+	}
+	if len(r.gh.Dispatches()) != 0 {
+		t.Fatal("nothing may reach GitHub")
+	}
+}

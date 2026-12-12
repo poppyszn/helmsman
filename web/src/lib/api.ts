@@ -51,7 +51,7 @@ export function useMe() {
 
 export type Status = "healthy" | "degraded" | "down" | "unknown";
 export type EnvLink = { name: string; url: string };
-export type Env = { env: string; tier: "nonprod" | "prod"; url: string; allow_seed: boolean; status: Status; links: EnvLink[] };
+export type Env = { env: string; tier: "nonprod" | "prod"; url: string; allow_seed: boolean; runner: "github" | "agent" | "none"; status: Status; links: EnvLink[] };
 export type App = { id: string; name: string; repo: string; org: string; tags: string[]; environments: Env[] };
 export type CustomApp = { id: number; name: string; url: string; description: string; tags: string[]; updated_at: string };
 
@@ -158,7 +158,7 @@ export type RunsResponse = {
   needs_approval: boolean;
   disabled_reason: string;
   repo: string;
-  runner: "github" | "agent";
+  runner: "github" | "agent" | "none";
 };
 
 export type Deployment = {

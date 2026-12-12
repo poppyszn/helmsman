@@ -155,6 +155,9 @@ func (s *Service) Request(ctx context.Context, a Actor, app, env, command, rerun
 		return Result{}, err
 	}
 	runner := t.Spec.RunnerOrDefault()
+	if runner == catalog.RunnerNone {
+		return Result{}, fail(http.StatusConflict, "this environment does not run migrations or seeds")
+	}
 	if runner == catalog.RunnerGitHub && t.Spec.Workflows.Migrate == "" {
 		return Result{}, fail(http.StatusConflict, "this environment has no migrate workflow in the catalog")
 	}

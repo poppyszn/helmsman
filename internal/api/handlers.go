@@ -57,7 +57,9 @@ type envView struct {
 	Tier      string `json:"tier"`
 	URL       string `json:"url"`
 	AllowSeed bool   `json:"allow_seed"`
-	Status    string `json:"status"`
+	// Runner is where migrations and seeds run (github, agent), or none when they are off for this environment.
+	Runner string `json:"runner"`
+	Status string `json:"status"`
 	// Links are the app's and the environment's shortcuts (dashboards, runbooks), from the catalog.
 	Links []envLink `json:"links"`
 }
@@ -91,6 +93,7 @@ func visibleApp(p rbac.Principal, a store.AppRow) (appView, bool) {
 			AllowSeed *bool     `json:"allow_seed"`
 			Links     []envLink `json:"links"`
 			Tags      []string  `json:"tags"`
+			Runner    string    `json:"runner"`
 		}
 		_ = json.Unmarshal(e.Spec, &spec)
 		if spec.Links == nil {
@@ -103,7 +106,7 @@ func visibleApp(p rbac.Principal, a store.AppRow) (appView, bool) {
 			}
 		}
 		v.Environments = append(v.Environments, envView{Env: e.Env, Tier: e.Tier, URL: spec.URL,
-			AllowSeed: spec.AllowSeed != nil && *spec.AllowSeed, Links: spec.Links})
+			AllowSeed: spec.AllowSeed != nil && *spec.AllowSeed, Links: spec.Links, Runner: orStr(spec.Runner, "github")})
 	}
 	return v, len(v.Environments) > 0
 }
@@ -327,4 +330,11 @@ func containsFold(list []string, v string) bool {
 		}
 	}
 	return false
+}
+
+func orStr(v, d string) string {
+	if v == "" {
+		return d
+	}
+	return v
 }
